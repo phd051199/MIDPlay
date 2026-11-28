@@ -301,6 +301,8 @@
     "discord_auto_prepare": "Przygotuj Discord automatycznie",
     "use_wifi": "Używaj Wi-Fi (Blackberry)",
     "http_proxy": "Proxy HTTP",
+    "proxy_url": "Adres proxy (proxy.php)",
+    "proxy_https_links": "Używaj proxy dla zewnętrznych linków HTTPS",
     "wattpad_mature": "Pokaż opowiadania dla dorosłych (Wattpad)",
     "wattpad_page_chars": "Znaki na stronę",
     "wattpad_language": "Język wyszukiwania",

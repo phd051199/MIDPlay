@@ -301,6 +301,8 @@
     "discord_auto_prepare": "הכן את Discord אוטומטית",
     "use_wifi": "השתמש ב-Wi-Fi (בלקברי)",
     "http_proxy": "פרוקסי HTTP",
+    "proxy_url": "כתובת פרוקסי (proxy.php)",
+    "proxy_https_links": "שימוש בפרוקסי עבור קישורי HTTPS חיצוניים",
     "wattpad_mature": "הצג סיפורים למבוגרים (Wattpad)",
     "wattpad_page_chars": "תווים בעמוד",
     "wattpad_language": "שפת החיפוש",

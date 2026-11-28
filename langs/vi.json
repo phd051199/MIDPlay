@@ -301,6 +301,8 @@
     "mpgram_auto_login": "Tự động chuẩn bị MPGram",
     "discord_auto_prepare": "Tự động chuẩn bị Discord",
     "http_proxy": "Proxy HTTP",
+    "proxy_url": "URL proxy (proxy.php)",
+    "proxy_https_links": "Dùng proxy cho liên kết HTTPS bên ngoài",
     "wattpad_mature": "Hiện truyện người lớn (Wattpad)",
     "wattpad_page_chars": "Ký tự mỗi trang",
     "wattpad_language": "Ngôn ngữ tìm kiếm",

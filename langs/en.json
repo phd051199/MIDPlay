@@ -387,6 +387,8 @@
       "saved": "Visibility settings saved"
     },
     "http_proxy": "HTTP proxy",
+    "proxy_url": "Proxy URL (proxy.php)",
+    "proxy_https_links": "Use proxy for external HTTPS links",
     "wattpad_mature": "Show mature stories (Wattpad)",
     "wattpad_page_chars": "Characters per page",
     "wattpad_language": "Search language",

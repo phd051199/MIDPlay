@@ -301,6 +301,8 @@
     "mpgram_auto_login": "MPGram'ı otomatik hazırla",
     "discord_auto_prepare": "Discord'u otomatik hazırla",
     "http_proxy": "HTTP proxy",
+    "proxy_url": "Proxy URL'si (proxy.php)",
+    "proxy_https_links": "Harici HTTPS bağlantıları için proxy kullan",
     "wattpad_mature": "Yetişkin hikâyelerini göster (Wattpad)",
     "wattpad_page_chars": "Sayfa başına karakter",
     "wattpad_language": "Arama dili",
