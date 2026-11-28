@@ -402,13 +402,16 @@ public class SettingsManager {
     currentHttpProxy = value;
   }
 
-  /** Adds the query separator to older saved values such as "...proxy.php?". */
+  /** Adds the query separator to plain URLs; keeps older "...proxy.php?" / "?url=" values. */
   private static String proxyPrefix(String proxy) {
     String value = proxy == null ? "" : proxy.trim();
     if (value.length() == 0) {
       return "";
     }
-    return (value.endsWith("?") || value.endsWith("&")) ? value : value + "?";
+    if (value.endsWith("?") || value.endsWith("&") || value.endsWith("=")) {
+      return value;
+    }
+    return value + "?";
   }
 
   /**
