@@ -125,9 +125,12 @@ def patch_app_base(text):
         return host == null ? null : host.getAppProperty(key);
     }
 
-    /** Opens an external URL through the host MIDlet. */
+    /** Opens an external URL through the host MIDlet and its HTTPS proxy setting. */
     public boolean platformRequest(String url)
             throws javax.microedition.io.ConnectionNotFoundException {
+        if (host instanceof midplay.MIDPlay) {
+            return ((midplay.MIDPlay) host).openExternalUrl(url);
+        }
         return host != null && host.platformRequest(url);
     }
 

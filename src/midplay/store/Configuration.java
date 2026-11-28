@@ -54,7 +54,7 @@ public class Configuration {
   public static final String MENU_REDDIT = "menu.reddit";
   public static final String MENU_TELEPROMPTER = "menu.teleprompter";
 
-  public static final String DEFAULT_HTTP_PROXY = "http://opentty.fun/proxy.php?";
+  public static final String DEFAULT_HTTP_PROXY = "http://opentty.fun/proxy.php";
 
   public static final String DEFAULT_PINTEREST_API_URL = "http://opentty.fun/pinterest.php";
   public static final String DEFAULT_PINTEREST_IMAGE_PROXY = "http://opentty.fun/proxy.php?url=";
@@ -192,6 +192,9 @@ public class Configuration {
 
   public static final int ANONYMOUS_MODE_OFF = 0;
   public static final int ANONYMOUS_MODE_ON = 1;
+
+  public static final int PROXY_HTTPS_LINKS_OFF = 0;
+  public static final int PROXY_HTTPS_LINKS_ON = 1;
 
   public static Image folderIcon;
   public static Image musicIcon;

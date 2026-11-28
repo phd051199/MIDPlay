@@ -52,6 +52,7 @@ public class SettingsManager {
   private static int currentEconomyMode;
   private static int currentAbLoopFeature;
   private static int currentAnonymousMode;
+  private static int currentProxyHttpsLinks;
 
   public static SettingsManager getInstance() {
     if (instance == null) {
@@ -191,6 +192,8 @@ public class SettingsManager {
         settings.getInt("abLoopFeature", Configuration.AB_LOOP_FEATURE_ON);
     currentAnonymousMode =
         settings.getInt("anonymousMode", Configuration.ANONYMOUS_MODE_OFF);
+    currentProxyHttpsLinks =
+        settings.getInt("proxyHttpsLinks", Configuration.PROXY_HTTPS_LINKS_OFF);
   }
 
   private JSONObject getSettingsJSON() {
@@ -242,6 +245,7 @@ public class SettingsManager {
     settings.put("economyMode", Configuration.ECONOMY_MODE_OFF);
     settings.put("abLoopFeature", Configuration.AB_LOOP_FEATURE_ON);
     settings.put("anonymousMode", Configuration.ANONYMOUS_MODE_OFF);
+    settings.put("proxyHttpsLinks", Configuration.PROXY_HTTPS_LINKS_OFF);
     settings.put("vaultPasswordHash", "");
     return settings;
   }
@@ -384,7 +388,7 @@ public class SettingsManager {
     return currentDownloadPath;
   }
 
-  /** HTTP proxy that routes Wattpad's https requests; edited in the Wattpad settings screen. */
+  /** HTTP proxy used by Wattpad and, when enabled, by external HTTPS links. */
   public String getCurrentHttpProxy() {
     if (currentHttpProxy == null) {
       currentHttpProxy = Configuration.DEFAULT_HTTP_PROXY;
@@ -398,6 +402,15 @@ public class SettingsManager {
     currentHttpProxy = value;
   }
 
+  /** Adds the query separator to older saved values such as "...proxy.php?". */
+  private static String proxyPrefix(String proxy) {
+    String value = proxy == null ? "" : proxy.trim();
+    if (value.length() == 0) {
+      return "";
+    }
+    return (value.endsWith("?") || value.endsWith("&")) ? value : value + "?";
+  }
+
   /**
    * Routes https URLs through the configured http->https proxy. The proxy reads the raw query
    * string as the target URL, so the URL is appended verbatim. Plain http URLs pass through.
@@ -406,11 +419,25 @@ public class SettingsManager {
     if (url == null) {
       return "";
     }
-    String proxy = getCurrentHttpProxy();
-    if (proxy != null && proxy.length() > 0 && url.startsWith("https://")) {
+    String proxy = proxyPrefix(getCurrentHttpProxy());
+    if (proxy.length() > 0 && url.startsWith("https://")) {
       return proxy + url;
     }
     return url;
+  }
+
+  /**
+   * Routes an external link through the proxy only when the user enabled it in general settings.
+   * Keeping this separate from {@link #routeHttp} preserves Wattpad's always-on proxying.
+   */
+  public String routeExternalUrl(String url) {
+    if (url == null) {
+      return "";
+    }
+    if (!isProxyHttpsLinksEnabled() || !url.startsWith("https://")) {
+      return url;
+    }
+    return routeHttp(url);
   }
 
   /** Folder where downloaded Wattpad stories are stored on the memory card. */
@@ -696,6 +723,11 @@ public class SettingsManager {
     currentAnonymousMode = enabled;
   }
 
+  public void saveProxyHttpsLinks(int enabled) throws RecordStoreException {
+    saveSetting("proxyHttpsLinks", enabled);
+    currentProxyHttpsLinks = enabled;
+  }
+
   public void saveImageProxy(String imageProxy) throws RecordStoreException {
     saveSetting("imageProxy", imageProxy);
     currentImageProxy = imageProxy;
@@ -829,6 +861,15 @@ public class SettingsManager {
   /** True while anonymous mode is on; history stores use it to hide and skip recording entries. */
   public boolean isAnonymousModeEnabled() {
     return currentAnonymousMode == Configuration.ANONYMOUS_MODE_ON;
+  }
+
+  public int getCurrentProxyHttpsLinks() {
+    return currentProxyHttpsLinks;
+  }
+
+  /** True when external https links should be routed through the configured http proxy. */
+  public boolean isProxyHttpsLinksEnabled() {
+    return currentProxyHttpsLinks == Configuration.PROXY_HTTPS_LINKS_ON;
   }
 
   public boolean isAbLoopEnabled() {

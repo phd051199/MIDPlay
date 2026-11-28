@@ -334,12 +334,20 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     return Lang.getCurrentLang();
   }
 
+  /**
+   * Opens an external URL, routing https through the configured proxy when the user enabled it.
+   * Also implements the external-link bridge declared by the embedded subapps.
+   */
+  public boolean openExternalUrl(String url) throws ConnectionNotFoundException {
+    return platformRequest(settingsManager.routeExternalUrl(url));
+  }
+
   /** Opens a URI through the shared router, falling back to the platform browser. */
   public void openUri(String uri) throws ConnectionNotFoundException {
     if (UriRouter.open(navigator, uri)) {
       return;
     }
-    platformRequest(uri);
+    openExternalUrl(uri);
   }
 
   /** Link bridge used by the subapps; returns true when MIDPlay handled the URL itself. */
@@ -958,7 +966,7 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
         new Runnable() {
           public void run() {
             try {
-              platformRequest(updateUrl);
+              openExternalUrl(updateUrl);
             } catch (ConnectionNotFoundException e) {
               navigator.showAlert(Lang.tr("status.error"), AlertType.ERROR);
             }

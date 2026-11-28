@@ -16,6 +16,7 @@ public class OpenTTY implements CommandListener {
     public interface Host {
         boolean openSharedLink(String url);
         String getHostLanguage();
+        boolean openExternalUrl(String url) throws ConnectionNotFoundException;
     }
     private static final String HOST_PROCESS = "2";
     private static final String HOST_NAME = "MIDPlay";
@@ -238,6 +239,7 @@ public class OpenTTY implements CommandListener {
 
     public boolean platformRequest(String url) throws ConnectionNotFoundException {
         if (host instanceof Host && ((Host) host).openSharedLink(url)) { return false; }
+        if (host instanceof Host) { return ((Host) host).openExternalUrl(url); }
         return host.platformRequest(url);
     }
     // |

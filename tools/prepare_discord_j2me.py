@@ -308,6 +308,9 @@ HOST_FIELDS = """    private static MIDlet host;
 
     public boolean platformRequest(String url)
             throws javax.microedition.io.ConnectionNotFoundException {
+        if (host instanceof midplay.MIDPlay) {
+            return ((midplay.MIDPlay) host).openExternalUrl(url);
+        }
         return host != null && host.platformRequest(url);
     }
 

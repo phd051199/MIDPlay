@@ -34,6 +34,7 @@ public final class SettingsScreen extends BaseForm {
   private ChoiceGroup togglesGroup;
   private ChoiceGroup playerMethodGroup;
   private TextField downloadPathField;
+  private TextField proxyField;
   private int autoUpdateIndex;
   private int saveLastSessionIndex;
   private int mpgramAutoLoginIndex;
@@ -43,12 +44,14 @@ public final class SettingsScreen extends BaseForm {
   private int statsThumbnailsIndex;
   private int abLoopFeatureIndex;
   private int anonymousModeIndex;
+  private int proxyHttpsLinksIndex;
 
   private String currentLanguage;
   private String currentThemeMode;
   private String currentService;
   private String currentQuality;
   private String currentImageProxy;
+  private String savedProxy;
   private int currentAutoUpdate;
   private int currentBlackberryWifi;
   private int currentSaveLastSession;
@@ -58,6 +61,7 @@ public final class SettingsScreen extends BaseForm {
   private int currentStatsThumbnails;
   private int currentAbLoopFeature;
   private int currentAnonymousMode;
+  private int currentProxyHttpsLinks;
   private String currentPlayerMethod;
   private String currentDownloadPath;
   private int currentColorIndex;
@@ -127,6 +131,13 @@ public final class SettingsScreen extends BaseForm {
     }
     String pathValue = downloadPathField.getString().trim();
     if (!currentDownloadPath.equals(pathValue)) {
+      return true;
+    }
+    if (!savedProxy.equals(proxyField.getString().trim())) {
+      return true;
+    }
+    if ((currentProxyHttpsLinks == Configuration.PROXY_HTTPS_LINKS_ON)
+        != togglesGroup.isSelected(proxyHttpsLinksIndex)) {
       return true;
     }
     if ((currentAutoUpdate == Configuration.AUTO_UPDATE_ENABLED)
@@ -205,6 +216,8 @@ public final class SettingsScreen extends BaseForm {
         togglesGroup.append(Lang.tr("settings.stats_thumbnails"), null);
     abLoopFeatureIndex = togglesGroup.append(Lang.tr("settings.ab_loop"), null);
     anonymousModeIndex = togglesGroup.append(Lang.tr("settings.anonymous_mode"), null);
+    proxyHttpsLinksIndex =
+        togglesGroup.append(Lang.tr("settings.proxy_https_links"), null);
     if (Utils.isBlackberry) {
       blackberryWifiIndex = togglesGroup.append(Lang.tr("settings.use_wifi"), null);
     }
@@ -231,6 +244,15 @@ public final class SettingsScreen extends BaseForm {
             256,
             TextField.URL);
     append(downloadPathField);
+
+    // Also used by Wattpad; keeping one field avoids conflicting proxy URLs.
+    proxyField =
+        new TextField(
+            Lang.tr("settings.proxy_url"),
+            settingsManager.getCurrentHttpProxy(),
+            256,
+            TextField.URL);
+    append(proxyField);
   }
 
   private ChoiceGroup createChoiceGroup(
@@ -250,6 +272,7 @@ public final class SettingsScreen extends BaseForm {
     currentService = settingsManager.getCurrentService();
     currentQuality = settingsManager.getCurrentQuality();
     currentImageProxy = settingsManager.getCurrentImageProxy();
+    savedProxy = settingsManager.getCurrentHttpProxy();
     currentAutoUpdate = settingsManager.getCurrentAutoUpdate();
     currentBlackberryWifi = settingsManager.getCurrentBlackberryWifi();
     currentSaveLastSession = settingsManager.getCurrentSaveLastSession();
@@ -259,6 +282,7 @@ public final class SettingsScreen extends BaseForm {
     currentStatsThumbnails = settingsManager.getCurrentStatsThumbnails();
     currentAbLoopFeature = settingsManager.getCurrentAbLoopFeature();
     currentAnonymousMode = settingsManager.getCurrentAnonymousMode();
+    currentProxyHttpsLinks = settingsManager.getCurrentProxyHttpsLinks();
     currentPlayerMethod = settingsManager.getCurrentPlayerMethod();
     currentDownloadPath = settingsManager.getCurrentDownloadPath();
     currentColorIndex = settingsManager.getSavedColorIndex();
@@ -292,11 +316,15 @@ public final class SettingsScreen extends BaseForm {
         abLoopFeatureIndex, currentAbLoopFeature == Configuration.AB_LOOP_FEATURE_ON);
     togglesGroup.setSelectedIndex(
         anonymousModeIndex, currentAnonymousMode == Configuration.ANONYMOUS_MODE_ON);
+    togglesGroup.setSelectedIndex(
+        proxyHttpsLinksIndex,
+        currentProxyHttpsLinks == Configuration.PROXY_HTTPS_LINKS_ON);
     if (blackberryWifiIndex >= 0) {
       togglesGroup.setSelectedIndex(
           blackberryWifiIndex, currentBlackberryWifi == Configuration.BLACKBERRY_WIFI_ON);
     }
     downloadPathField.setString(currentDownloadPath);
+    proxyField.setString(savedProxy);
   }
 
   private void selectChoice(ChoiceGroup group, String[] values, String target) {
@@ -357,6 +385,10 @@ public final class SettingsScreen extends BaseForm {
           togglesGroup.isSelected(anonymousModeIndex)
               ? Configuration.ANONYMOUS_MODE_ON
               : Configuration.ANONYMOUS_MODE_OFF;
+      int selectedProxyHttpsLinks =
+          togglesGroup.isSelected(proxyHttpsLinksIndex)
+              ? Configuration.PROXY_HTTPS_LINKS_ON
+              : Configuration.PROXY_HTTPS_LINKS_OFF;
       int selectedBlackberryWifi =
           blackberryWifiIndex >= 0 && togglesGroup.isSelected(blackberryWifiIndex)
               ? Configuration.BLACKBERRY_WIFI_ON
@@ -419,6 +451,10 @@ public final class SettingsScreen extends BaseForm {
         hasChanges = true;
         settingsManager.saveAnonymousMode(selectedAnonymousMode);
       }
+      if (currentProxyHttpsLinks != selectedProxyHttpsLinks) {
+        hasChanges = true;
+        settingsManager.saveProxyHttpsLinks(selectedProxyHttpsLinks);
+      }
       if (currentBlackberryWifi != selectedBlackberryWifi) {
         hasChanges = true;
         settingsManager.saveBlackberryWifi(selectedBlackberryWifi);
@@ -434,6 +470,11 @@ public final class SettingsScreen extends BaseForm {
       if (!currentDownloadPath.equals(selectedDownloadPath)) {
         hasChanges = true;
         settingsManager.saveDownloadPath(selectedDownloadPath);
+      }
+      String selectedProxy = proxyField.getString().trim();
+      if (!savedProxy.equals(selectedProxy)) {
+        hasChanges = true;
+        settingsManager.saveHttpProxy(selectedProxy);
       }
 
       settingsManager.endBatch();
