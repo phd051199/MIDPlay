@@ -329,6 +329,9 @@ public class Navigator {
         new CommandListener() {
           public void commandAction(Command c, Displayable d) {
             if (c == yes) {
+              // The modal FOREVER alert must be dismissed before the clear runs;
+              // otherwise it stays on screen and the app appears frozen after Sim.
+              dismissAlert();
               onYes.run();
             } else if (c == no) {
               dismissAlert();
