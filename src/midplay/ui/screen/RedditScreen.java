@@ -17,9 +17,10 @@ import midplay.ui.PlayerNavHelper;
 import midplay.util.Lang;
 
 /**
- * Reddit start screen: search subreddits, users, or posts, and reach favorites/settings. Posts are
- * searched inside one subreddit, typed as {@code subreddit keywords} (an optional {@code r/} prefix
- * is accepted). With no keywords, the subreddit's newest posts are listed.
+ * Reddit start screen: search subreddits, users, or posts, and reach favorites/settings. Post
+ * search is the default; posts are searched across Reddit, or inside one subreddit when typed as
+ * {@code r/subreddit keywords}. With no keywords after {@code r/subreddit}, that subreddit's newest
+ * posts are listed.
  */
 public final class RedditScreen extends BaseForm {
   private static final int TYPE_SUBREDDITS = 0;
@@ -45,7 +46,7 @@ public final class RedditScreen extends BaseForm {
     searchTypeGroup.append(Lang.tr("reddit.search_subreddits"), null);
     searchTypeGroup.append(Lang.tr("reddit.search_user"), null);
     searchTypeGroup.append(Lang.tr("reddit.search_posts"), null);
-    searchTypeGroup.setSelectedIndex(TYPE_SUBREDDITS, true);
+    searchTypeGroup.setSelectedIndex(TYPE_POSTS, true);
     append(searchTypeGroup);
 
     history =
