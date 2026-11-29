@@ -1,0 +1,4 @@
+Source: https://github.com/jsmucr/2048-for-J2ME.git
+Vendored commit: e9f74f2 (2017-03-17)
+Upstream author: Jan Šmucr <jan.smucr@gmail.com>
+Note: the upstream repository contains no LICENSE file.

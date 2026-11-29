@@ -58,6 +58,7 @@ public final class MainMenuScreen extends List implements CommandListener {
     iconMap.put(Configuration.MENU_DISCORD, Configuration.discordIcon);
     iconMap.put(Configuration.MENU_DISCOFI, Configuration.discofiIcon);
     iconMap.put(Configuration.MENU_OPENTTY, Configuration.openttyIcon);
+    iconMap.put(Configuration.MENU_GAME2048, Configuration.game2048Icon);
     iconMap.put(Configuration.MENU_NOTES, Configuration.notesIcon);
     iconMap.put(Configuration.MENU_TASKS, Configuration.tasksIcon);
     iconMap.put(Configuration.MENU_WATTPAD, Configuration.wattpadIcon);

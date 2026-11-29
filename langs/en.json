@@ -99,6 +99,7 @@
     "mpgram": "MPGram",
     "github": "GitHub",
     "opentty": "OpenTTY",
+    "game2048": "2048",
     "open_uri": "Open...",
     "wattpad": "Wattpad",
     "pinterest": "Pinterest",
@@ -193,7 +194,8 @@
     "github": "GitHub",
     "discord": "Discord",
     "discofi": "Discofi",
-    "opentty": "OpenTTY"
+    "opentty": "OpenTTY",
+    "game2048": "2048"
   },
   "player": {
     "next": "Next",
