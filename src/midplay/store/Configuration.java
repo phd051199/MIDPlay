@@ -43,7 +43,6 @@ public class Configuration {
   public static final String MENU_DISCORD = "menu.discord";
   public static final String MENU_DISCOFI = "menu.discofi";
   public static final String MENU_OPENTTY = "menu.opentty";
-  public static final String MENU_GAME2048 = "menu.game2048";
   public static final String MENU_OPEN_URI = "menu.open_uri";
   public static final String MENU_NOTES = "menu.notes";
   public static final String MENU_TASKS = "menu.tasks";
@@ -205,7 +204,6 @@ public class Configuration {
   public static Image openttyIcon;
   public static Image discordIcon;
   public static Image discofiIcon;
-  public static Image game2048Icon;
   public static Image notesIcon;
   public static Image tasksIcon;
   public static Image wattpadIcon;
@@ -250,7 +248,6 @@ public class Configuration {
     openttyIcon = Utils.resizeImageToFit(Image.createImage("/opentty.png"), 36, 36);
     discordIcon = Utils.resizeImageToFit(Image.createImage("/discord.png"), 36, 36);
     discofiIcon = discordIcon;
-    game2048Icon = Utils.resizeImageToFit(Image.createImage("/2048.png"), 36, 36);
     notesIcon = createNotesIcon();
     tasksIcon = createTasksIcon();
     wattpadIcon = Utils.resizeImageToFit(Image.createImage("/wattpad.png"), 36, 36);

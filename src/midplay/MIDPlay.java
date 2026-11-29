@@ -144,7 +144,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     registerMenuAction(Configuration.MENU_DISCORD);
     registerMenuAction(Configuration.MENU_DISCOFI);
     registerMenuAction(Configuration.MENU_OPENTTY);
-    registerMenuAction(Configuration.MENU_GAME2048);
     registerMenuAction(Configuration.MENU_NOTES);
     registerMenuAction(Configuration.MENU_TASKS);
     registerMenuAction(Configuration.MENU_WATTPAD);
@@ -236,20 +235,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
               openTTY.kill();
               openTTY = null;
             }
-          }
-        });
-    SubAppManager.register(
-        new SubAppManager.SubApp() {
-          public String getNameKey() {
-            return "subapp.game2048";
-          }
-
-          public boolean isRunning() {
-            return game2048.Game2048.isRunning();
-          }
-
-          public void kill() {
-            game2048.Game2048.kill();
           }
         });
   }
@@ -432,9 +417,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     if (key.equalsIgnoreCase("opentty")) {
       return Configuration.MENU_OPENTTY;
     }
-    if (key.equalsIgnoreCase("2048")) {
-      return Configuration.MENU_GAME2048;
-    }
     if (key.equalsIgnoreCase("notes")) {
       return Configuration.MENU_NOTES;
     }
@@ -485,8 +467,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
       openDiscofi();
     } else if (Configuration.MENU_OPENTTY.equals(key)) {
       openOpenTTY();
-    } else if (Configuration.MENU_GAME2048.equals(key)) {
-      openGame2048();
     } else if (Configuration.MENU_NOTES.equals(key)) {
       goToNotesScreen();
     } else if (Configuration.MENU_TASKS.equals(key)) {
@@ -556,16 +536,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     openTTY.open();
   }
 
-  private void openGame2048() {
-    game2048.Game2048.open(
-        this,
-        new Runnable() {
-          public void run() {
-            Display.getDisplay(MIDPlay.this).setCurrent(mainMenu);
-          }
-        });
-  }
-
   private void loadIcons() {
     try {
       Configuration.loadIcons();
@@ -605,10 +575,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
               }
             }
           });
-      try {
-        game2048.Game2048.resume();
-      } catch (Exception e) {
-      }
       return;
     }
     APP_VERSION = getAppProperty("MIDlet-Version");
@@ -700,10 +666,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     } catch (Exception e) {
     }
     try {
-      game2048.Game2048.pause();
-    } catch (Exception e) {
-    }
-    try {
       displayBeforePause = Display.getDisplay(this).getCurrent();
       if (playerScreen != null) {
         PlayerGUI gui = playerScreen.getPlayerGUI();
@@ -725,10 +687,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
       if (openTTY != null) {
         openTTY.shutdown();
       }
-    } catch (Exception e) {
-    }
-    try {
-      game2048.Game2048.shutdown();
     } catch (Exception e) {
     }
     try {

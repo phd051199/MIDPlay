@@ -2,7 +2,7 @@
 
 ![AppIcon](/res/Icon.png)
 
-An online music player and offline toolkit for J2ME (Java ME) devices — CLDC 1.1 / MIDP 2.0. It streams from several sources, keeps a local library, and embeds companion apps (Telegram, GitHub, Discord, OpenTTY, 2048, Wattpad, Pinterest, Reddit) while playback continues in the background.
+An online music player and offline toolkit for J2ME (Java ME) devices — CLDC 1.1 / MIDP 2.0. It streams from several sources, keeps a local library, and embeds companion apps (Telegram, GitHub, Discord, OpenTTY, Wattpad, Pinterest, Reddit) while playback continues in the background.
 
 ## Features
 
@@ -31,7 +31,6 @@ This fork builds on upstream MIDPlay 1.7.1:
 - **Embedded Discord client** — read and send Discord messages, browse servers and DMs, and receive live updates while MIDPlay keeps running in the background. Notifications appear over MIDPlay screens and other subapps with an option to open the chat in Discord, copied messages can be saved as notes, the current track is shown on Discord screens, and the login token can be imported from a file or a MIDPlay note.
 - **Embedded Discofi** — a second, simpler Discord client with multiple accounts, an inbox and FileConnection token import. It uses the MIDPlay-hosted proxy by default so the inbox route works; see [docs/proxy.md](docs/proxy.md) to host your own.
 - **Embedded OpenTTY** — a POSIX-like terminal with a Lua interpreter and a RISC-V ELF emulator inside MIDPlay. Use the `host` command to return to MIDPlay without stopping the terminal, then reopen it from the task manager or the menu.
-- **Embedded 2048** — the classic sliding-tile puzzle, with saved score/board and a menu entry plus the `2048` Open URI shortcut.
 - **Wattpad** — search stories and authors, keep a reading library, download whole stories for offline reading, and resume where you left off, with archive and mature-content filters.
 - **Pinterest** — search pins, boards and users, save favorites into local folders, import a whole board, and download images.
 - **Reddit** — browse and search subreddits, users and posts, read comments, follow subreddits and users, save favorites, and optionally translate posts and comments. Uses the Arctic Shift archive, so no Reddit login is required.
@@ -61,9 +60,9 @@ git submodule update --init --recursive
 ./build.sh
 ```
 
-Requires **JDK 8** (the last toolchain that emits CLDC-compatible bytecode) and **Python 3** for the embedded MPGram, GitHub, Discord and 2048 sources. ProGuard is bundled in `lib/`, so no separate install is needed. Output: `dist/MIDPlay.jar` + `dist/MIDPlay.jad`.
+Requires **JDK 8** (the last toolchain that emits CLDC-compatible bytecode) and **Python 3** for the embedded MPGram, GitHub and Discord sources. ProGuard is bundled in `lib/`, so no separate install is needed. Output: `dist/MIDPlay.jar` + `dist/MIDPlay.jad`.
 
-The OpenTTY sources are vendored under `third_party/opentty` (not a git submodule) and are compiled as part of the MIDPlay JAR. Its shell, boot, config and library resources are packaged at the JAR root. The 2048 sources are likewise vendored under `third_party/2048-for-J2ME` and adapted by `tools/prepare_2048.py`.
+The OpenTTY sources are vendored under `third_party/opentty` (not a git submodule) and are compiled as part of the MIDPlay JAR. Its shell, boot, config and library resources are packaged at the JAR root.
 
 The script compiles OpenTTY with `-source/-target 1.4` and MIDPlay with `-source/-target 1.3` against the CLDC/MIDP bootclasspath, packages the MIDlet, runs ProGuard with `-microedition` (shrink, obfuscate and preverify), then writes the JAD with the final JAR size. Set `JAVA8_HOME` if JDK 8 is not auto-detected.
 
@@ -79,7 +78,7 @@ See `build.sh` for the full pipeline and `tools/` for the subapp preparation scr
 
 - Java ME, MIDP 2.0 / CLDC 1.1, JSR-75 (FileConnection) and JSR-234 (AMMS)
 - Record Management System (RMS) with a small JSON layer for local storage
-- Embedded [MPGram client](https://github.com/shinovon/mpgram-client), [GitHub-j2me](https://github.com/mrlima4095/GitHub-j2me) and [Discord for J2ME](https://github.com/mrlima4095/discord-j2me) as git submodules; [OpenTTY](https://github.com/mrlima4095/OpenTTY-J2ME) and [2048 for J2ME](https://github.com/jsmucr/2048-for-J2ME) vendored under `third_party/`
+- Embedded [MPGram client](https://github.com/shinovon/mpgram-client), [GitHub-j2me](https://github.com/mrlima4095/GitHub-j2me) and [Discord for J2ME](https://github.com/mrlima4095/discord-j2me) as git submodules, and [OpenTTY](https://github.com/mrlima4095/OpenTTY-J2ME) vendored under `third_party/opentty`
 - REST endpoints for streaming, lyrics, translation and the Reddit/Pinterest proxies
 
 Third-party notices are listed in [`res/THIRD_PARTY_NOTICES.txt`](/res/THIRD_PARTY_NOTICES.txt).

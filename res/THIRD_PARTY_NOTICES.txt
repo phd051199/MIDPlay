@@ -89,14 +89,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-2048 for J2ME
-Created by Jan Šmucr <jan.smucr@gmail.com>
-Source: https://github.com/jsmucr/2048-for-J2ME.git
-Vendored commit: e9f74f2 (2017-03-17)
-
-The upstream repository does not contain a LICENSE file. The original author
-and source are credited here; the sources are embedded in MIDPlay by explicit
-request. The game logic and artwork are otherwise unchanged apart from the
-host lifecycle, resource-path and RMS-name adaptations described in
-tools/prepare_2048.py.

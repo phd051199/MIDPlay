@@ -73,7 +73,6 @@ public class MenuManager {
     boolean hadDiscord = hasMenuItem(Configuration.MENU_DISCORD);
     boolean hadDiscofi = hasMenuItem(Configuration.MENU_DISCOFI);
     boolean hadOpenTTY = hasMenuItem(Configuration.MENU_OPENTTY);
-    boolean hadGame2048 = hasMenuItem(Configuration.MENU_GAME2048);
     ensureDefaultItemsPresent();
     // On upgrades, slot Reddit in right after Pinterest without touching the rest
     // of the user's custom arrangement.
@@ -91,10 +90,6 @@ public class MenuManager {
     // Discofi sits next to the legacy Discord client without replacing it.
     if (!hadDiscofi) {
       insertAfterAnchor(Configuration.MENU_DISCOFI, Configuration.MENU_DISCORD);
-    }
-    // 2048 follows OpenTTY for users upgrading from a build without the game.
-    if (!hadGame2048) {
-      insertAfterAnchor(Configuration.MENU_GAME2048, Configuration.MENU_OPENTTY);
     }
   }
 
@@ -193,8 +188,7 @@ public class MenuManager {
     defaultConfig.add(createMenuItem(Configuration.MENU_DISCORD, 17, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_DISCOFI, 18, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_OPENTTY, 19, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_GAME2048, 20, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_ABOUT, 21, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_ABOUT, 20, true));
     return defaultConfig;
   }
 
