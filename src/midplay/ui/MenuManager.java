@@ -67,6 +67,8 @@ public class MenuManager {
     removeMenuItem("menu.weather");
     // The RSS reader was removed from the app.
     removeMenuItem("menu.rss");
+    // The listening statistics screen was removed from the app.
+    removeMenuItem("menu.stats");
     boolean hadReddit = hasMenuItem(Configuration.MENU_REDDIT);
     boolean hadDiscord = hasMenuItem(Configuration.MENU_DISCORD);
     boolean hadDiscofi = hasMenuItem(Configuration.MENU_DISCOFI);
@@ -172,7 +174,6 @@ public class MenuManager {
     defaultConfig.add(createMenuItem(Configuration.MENU_FAVORITES, 2, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_DISCOVER_PLAYLISTS, 3, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_RECENT, 4, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_STATS, 5, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_DOWNLOADS, 6, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_FILES, 7, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_EQUALIZER, 8, true));

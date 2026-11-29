@@ -95,8 +95,7 @@
     "pinterest": "Pinterest",
     "reddit": "Reddit",
     "discord": "Discord",
-    "discofi": "Discofi",
-    "stats": "Thống kê"
+    "discofi": "Discofi"
   },
   "task_viewer": {
     "title": "Tác vụ đang chạy",
@@ -268,7 +267,6 @@
     "theme_color": "Màu chủ đề",
     "use_wifi": "Dùng Wi-Fi (Blackberry)",
     "load_thumbnails": "Hiển thị ảnh thu nhỏ",
-    "stats_thumbnails": "Hiển thị ảnh thu nhỏ trong thống kê",
     "theme_mode_options": {
       "light": "Sáng",
       "dark": "Tối"
@@ -888,19 +886,5 @@
     "empty": "Trống",
     "edit_title": "Chỉnh sửa Teleprompter",
     "open": "Mở trong Teleprompter"
-  },
-  "stats": {
-    "most_played": "Nghe nhiều nhất",
-    "recent": "Nghe gần đây",
-    "artists": "Nghệ sĩ nghe nhiều nhất",
-    "view": "Đổi chế độ xem",
-    "clear": "Xóa thống kê",
-    "clear_confirm": "Xóa tất cả thống kê nghe nhạc?",
-    "status": {
-      "cleared": "Đã xóa thống kê"
-    },
-    "plays": "{0} lượt nghe",
-    "empty": "Chưa có lượt nghe nào",
-    "anonymous_disabled": "Không thể truy cập thống kê khi đang ở chế độ ẩn danh"
   }
 }

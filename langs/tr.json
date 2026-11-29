@@ -95,8 +95,7 @@
     "pinterest": "Pinterest",
     "reddit": "Reddit",
     "discord": "Discord",
-    "discofi": "Discofi",
-    "stats": "İstatistikler"
+    "discofi": "Discofi"
   },
   "task_viewer": {
     "title": "Çalışan görevler",
@@ -268,7 +267,6 @@
     "theme_color": "Tema Rengi",
     "use_wifi": "Wi-Fi kullan (Blackberry)",
     "load_thumbnails": "Küçük Resimleri Yükle",
-    "stats_thumbnails": "İstatistiklerde küçük resimleri yükle",
     "theme_mode_options": {
       "light": "Açık",
       "dark": "Koyu"
@@ -888,19 +886,5 @@
     "empty": "Boş metin",
     "edit_title": "Teleprompter Düzenle",
     "open": "Teleprompterda Aç"
-  },
-  "stats": {
-    "most_played": "En Çok Çalınanlar",
-    "recent": "Son Çalınanlar",
-    "artists": "En Çok Çalınan Sanatçılar",
-    "view": "Görünümü Değiştir",
-    "clear": "İstatistikleri Temizle",
-    "clear_confirm": "Tüm dinleme istatistikleri temizlensin mi?",
-    "status": {
-      "cleared": "İstatistikler temizlendi"
-    },
-    "plays": "{0} çalınma",
-    "empty": "Henüz çalınma kaydı yok",
-    "anonymous_disabled": "İstatistiklere anonim modda erişilemez"
   }
 }

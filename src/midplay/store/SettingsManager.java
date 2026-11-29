@@ -30,7 +30,6 @@ public class SettingsManager {
   private static int currentMpgramAutoLogin;
   private static int currentDiscordAutoPrepare;
   private static int currentThumbnails;
-  private static int currentStatsThumbnails;
   private static boolean currentEqEnabled;
   private static int currentEqPreset; // -1 = manual/custom levels
   private static int[] currentEqLevels;
@@ -153,8 +152,6 @@ public class SettingsManager {
     currentDiscordAutoPrepare =
         settings.getInt("discordAutoPrepare", Configuration.DISCORD_AUTO_PREPARE_OFF);
     currentThumbnails = settings.getInt("thumbnails", Configuration.THUMBNAILS_ON);
-    currentStatsThumbnails =
-        settings.getInt("statsThumbnails", Configuration.STATS_THUMBNAILS_OFF);
     currentEqEnabled = settings.getBoolean("eqEnabled", false);
     currentEqPreset = settings.getInt("eqPreset", -1);
     currentEqLevels = parseLevelsCsv(settings.getString("eqLevels", ""));
@@ -194,6 +191,15 @@ public class SettingsManager {
         settings.getInt("anonymousMode", Configuration.ANONYMOUS_MODE_OFF);
     currentProxyHttpsLinks =
         settings.getInt("proxyHttpsLinks", Configuration.PROXY_HTTPS_LINKS_OFF);
+    // Older builds kept a toggle for the now-removed stats screen. Drop it from
+    // the stored document so the settings panel and storage no longer expose it.
+    if (settings.has("statsThumbnails")) {
+      settings.remove("statsThumbnails");
+      try {
+        saveJSON(settings);
+      } catch (RecordStoreException e) {
+      }
+    }
   }
 
   private JSONObject getSettingsJSON() {
@@ -223,7 +229,6 @@ public class SettingsManager {
     settings.put("mpgramAutoLogin", Configuration.MPGRAM_AUTO_LOGIN_OFF);
     settings.put("discordAutoPrepare", Configuration.DISCORD_AUTO_PREPARE_OFF);
     settings.put("thumbnails", Configuration.THUMBNAILS_ON);
-    settings.put("statsThumbnails", Configuration.STATS_THUMBNAILS_OFF);
     settings.put("eqEnabled", false);
     settings.put("eqPreset", -1);
     settings.put("eqLevels", "");
@@ -711,11 +716,6 @@ public class SettingsManager {
     currentThumbnails = thumbnails;
   }
 
-  public void saveStatsThumbnails(int enabled) throws RecordStoreException {
-    saveSetting("statsThumbnails", enabled);
-    currentStatsThumbnails = enabled;
-  }
-
   public void saveAbLoopFeature(int enabled) throws RecordStoreException {
     saveSetting("abLoopFeature", enabled);
     currentAbLoopFeature = enabled;
@@ -843,14 +843,6 @@ public class SettingsManager {
 
   public int getCurrentThumbnails() {
     return currentThumbnails;
-  }
-
-  public int getCurrentStatsThumbnails() {
-    return currentStatsThumbnails;
-  }
-
-  public boolean isStatsThumbnailsEnabled() {
-    return currentStatsThumbnails == Configuration.STATS_THUMBNAILS_ON;
   }
 
   public int getCurrentAbLoopFeature() {

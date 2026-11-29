@@ -15,7 +15,6 @@ import midplay.net.MediaHttpClient;
 import midplay.store.AbLoopStore;
 import midplay.store.Configuration;
 import midplay.store.SettingsManager;
-import midplay.store.StatsManager;
 import midplay.util.Lang;
 import midplay.util.Utils;
 
@@ -929,11 +928,6 @@ public class PlayerGUI implements PlayerListener {
       }
     }
     startTimer();
-    try {
-      StatsManager.getInstance().recordTrack(getTrackForSession(sessionId));
-    } catch (Exception e) {
-      // Stats must never interrupt playback on devices with restrictive RMS permissions.
-    }
     setStatusByKey(Configuration.PLAYER_STATUS_PLAYING);
     commandWorker.enqueue(CommandWorker.APPLY_PENDING, sessionId);
 

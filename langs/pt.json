@@ -104,8 +104,7 @@
     "pinterest": "Pinterest",
     "reddit": "Reddit",
     "discord": "Discord",
-    "discofi": "Discofi",
-    "stats": "Estatísticas"
+    "discofi": "Discofi"
   },
   "mpgram": {
     "send_note": "Enviar nota",
@@ -356,7 +355,6 @@
     "theme_color": "Cor do Tema",
     "use_wifi": "Usar Wi-Fi (Blackberry)",
     "load_thumbnails": "Carregar Miniaturas",
-    "stats_thumbnails": "Carregar Miniaturas nas Estatísticas",
     "theme_mode_options": {
       "dark": "Escuro",
       "light": "Claro"
@@ -948,19 +946,5 @@
     "empty": "Texto vazio",
     "edit_title": "Editar Teleprompter",
     "open": "Abrir no Teleprompter"
-  },
-  "stats": {
-    "most_played": "Mais Ouvidos",
-    "recent": "Ouvidos Recentemente",
-    "artists": "Artistas Mais Ouvidos",
-    "view": "Alternar Visão",
-    "clear": "Limpar Estatísticas",
-    "clear_confirm": "Limpar todas as estatísticas de reprodução?",
-    "status": {
-      "cleared": "Estatísticas limpas"
-    },
-    "plays": "{0} reproduções",
-    "empty": "Nenhuma reprodução registrada",
-    "anonymous_disabled": "Estatísticas não estão disponíveis no modo anônimo"
   }
 }

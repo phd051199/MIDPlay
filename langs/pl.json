@@ -95,8 +95,7 @@
     "pinterest": "Pinterest",
     "reddit": "Reddit",
     "discord": "Discord",
-    "discofi": "Discofi",
-    "stats": "Statystyki"
+    "discofi": "Discofi"
   },
   "task_viewer": {
     "title": "Uruchomione zadania",
@@ -267,7 +266,6 @@
     "theme_mode": "Wygląd",
     "theme_color": "Motyw",
     "load_thumbnails": "Ładuj miniatury",
-    "stats_thumbnails": "Ładuj miniatury w statystykach",
     "theme_mode_options": {
       "dark": "Ciemny",
       "light": "Jasny"
@@ -888,19 +886,5 @@
     "empty": "Pusty tekst",
     "edit_title": "Edytuj Teleprompter",
     "open": "Otwórz w Teleprompterze"
-  },
-  "stats": {
-    "most_played": "Najczęściej odtwarzane",
-    "recent": "Ostatnio odtwarzane",
-    "artists": "Najpopularniejsi artyści",
-    "view": "Zmień widok",
-    "clear": "Wyczyść statystyki",
-    "clear_confirm": "Wyczyścić wszystkie statystyki odtwarzania?",
-    "status": {
-      "cleared": "Statystyki wyczyszczone"
-    },
-    "plays": "{0} odtworzeń",
-    "empty": "Brak odtworzeń",
-    "anonymous_disabled": "Statystyki nie są dostępne w trybie anonimowym"
   }
 }

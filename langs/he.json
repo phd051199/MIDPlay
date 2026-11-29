@@ -95,8 +95,7 @@
     "pinterest": "Pinterest",
     "reddit": "Reddit",
     "discord": "Discord",
-    "discofi": "Discofi",
-    "stats": "סטטיסטיקה"
+    "discofi": "Discofi"
   },
   "task_viewer": {
     "title": "משימות פעילות",
@@ -267,7 +266,6 @@
     "theme_mode": "ערכת נושא",
     "theme_color": "צבע ערכת הנושא",
     "load_thumbnails": "טען תמונות ממוזערות",
-    "stats_thumbnails": "טען תמונות ממוזערות בסטטיסטיקה",
     "theme_mode_options": {
       "light": "בהיר",
       "dark": "כהה"
@@ -888,19 +886,5 @@
     "empty": "טקסט ריק",
     "edit_title": "ערוך טלפרומפטר",
     "open": "פתח בטלפרומפטר"
-  },
-  "stats": {
-    "most_played": "הושמעו ביותר",
-    "recent": "הושמעו לאחרונה",
-    "artists": "אמנים מובילים",
-    "view": "שינוי תצוגה",
-    "clear": "ניקוי סטטיסטיקה",
-    "clear_confirm": "לנקות את כל נתוני ההשמעה?",
-    "status": {
-      "cleared": "הסטטיסטיקה נוקתה"
-    },
-    "plays": "{0} השמעות",
-    "empty": "אין עדיין השמעות",
-    "anonymous_disabled": "הסטטיסטיקה אינה זמינה במצב אנונימי"
   }
 }

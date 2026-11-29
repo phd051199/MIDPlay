@@ -104,8 +104,7 @@
     "pinterest": "Pinterest",
     "reddit": "Reddit",
     "discord": "Discord",
-    "discofi": "Discofi",
-    "stats": "Statistics"
+    "discofi": "Discofi"
   },
   "mpgram": {
     "send_note": "Send note",
@@ -356,7 +355,6 @@
     "theme_color": "Theme Color",
     "use_wifi": "Use Wi-Fi (Blackberry)",
     "load_thumbnails": "Load Thumbnails",
-    "stats_thumbnails": "Load thumbnails in stats",
     "theme_mode_options": {
       "dark": "Dark",
       "light": "Light"
@@ -948,19 +946,5 @@
     "empty": "Empty text",
     "edit_title": "Edit Teleprompter",
     "open": "Open in Teleprompter"
-  },
-  "stats": {
-    "most_played": "Most Played",
-    "recent": "Recently Played",
-    "artists": "Top Artists",
-    "view": "Change View",
-    "clear": "Clear Stats",
-    "clear_confirm": "Clear all listening statistics?",
-    "status": {
-      "cleared": "Statistics cleared"
-    },
-    "plays": "{0} plays",
-    "empty": "No plays recorded yet",
-    "anonymous_disabled": "Statistics are not available in anonymous mode"
   }
 }
