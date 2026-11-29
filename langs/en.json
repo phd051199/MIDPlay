@@ -745,6 +745,7 @@
     "chapters_short": "ch.",
     "mature": "18+",
     "error": "Could not load the chapter",
+    "open_error": "Could not open the downloaded story",
     "users": "Authors",
     "user_stories": "Stories by {0}",
     "user_not_found": "User not found",

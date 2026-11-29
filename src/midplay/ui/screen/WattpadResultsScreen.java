@@ -15,6 +15,7 @@ import midplay.net.WattpadApi;
 import midplay.net.WattpadThumbnailOperation;
 import midplay.store.Configuration;
 import midplay.store.SettingsManager;
+import midplay.store.WattpadDownloadManager;
 import midplay.ui.BaseList;
 import midplay.ui.Commands;
 import midplay.ui.Navigator;
@@ -231,6 +232,21 @@ public final class WattpadResultsScreen extends BaseList {
   }
 
   private void openStory(final String[] story) {
+    String storyId = story[WattpadApi.STORY_ID];
+    WattpadDownloadManager downloads = WattpadDownloadManager.getInstance();
+    Vector local = downloads.getLocalPartsForLibrary(storyId);
+    if (local != null && local.size() > 0) {
+      String title = downloads.getLocalTitle(storyId);
+      if (title.length() == 0) {
+        title = story[WattpadApi.STORY_TITLE];
+      }
+      navigator.forward(new WattpadStoryScreen(navigator, storyId, title, local));
+      return;
+    }
+    if (downloads.hasLocalStory(storyId)) {
+      navigator.showAlert(Lang.tr("wattpad.open_error"), AlertType.ERROR);
+      return;
+    }
     loading = true;
     navigator.showLoadingAlert(Lang.tr("wattpad.loading"), cancelLoading());
     MIDPlay.startOperation(

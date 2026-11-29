@@ -745,6 +745,7 @@
     "chapters_short": "cap.",
     "mature": "18+",
     "error": "Não foi possível carregar o capítulo",
+    "open_error": "Não foi possível abrir a história baixada",
     "users": "Autores",
     "user_stories": "Histórias de {0}",
     "user_not_found": "Usuário não encontrado",

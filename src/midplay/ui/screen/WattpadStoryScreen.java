@@ -111,12 +111,14 @@ public final class WattpadStoryScreen extends BaseList {
     if (!offline) {
       addCommand(recommendationsCommand);
     }
+    WattpadDownloadManager.getInstance().cacheDownloadedParts(this.storyId);
     refresh();
     updateHeader();
   }
 
   protected void showNotify() {
     super.showNotify();
+    WattpadDownloadManager.getInstance().cacheDownloadedParts(storyId);
     refresh();
     updateHeader();
   }

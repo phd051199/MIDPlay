@@ -723,6 +723,7 @@
     "chapters_short": "ch.",
     "mature": "18+",
     "error": "Không thể tải chương",
+    "open_error": "Không thể mở truyện đã tải xuống",
     "users": "Tác giả",
     "user_stories": "Truyện của {0}",
     "user_not_found": "Không tìm thấy người dùng",

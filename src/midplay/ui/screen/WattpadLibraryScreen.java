@@ -215,6 +215,13 @@ public final class WattpadLibraryScreen extends BaseList {
   }
 
   private void loadSynopsis(final String[] entry) {
+    String cached =
+        WattpadDownloadManager.getInstance()
+            .getLocalDescription(entry[WattpadProgressManager.ENTRY_ID]);
+    if (cached.length() > 0) {
+      navigator.showAlert(cached, AlertType.INFO);
+      return;
+    }
     loading = true;
     navigator.showLoadingAlert(Lang.tr("wattpad.loading"), cancelLoading());
     MIDPlay.startOperation(
@@ -317,9 +324,16 @@ public final class WattpadLibraryScreen extends BaseList {
   private void open(final String[] entry, final boolean storyPage) {
     // Downloaded stories open straight from the card, so the library also works offline.
     String storyId = entry[WattpadProgressManager.ENTRY_ID];
-    Vector local = WattpadDownloadManager.getInstance().getLocalParts(storyId);
+    WattpadDownloadManager downloads = WattpadDownloadManager.getInstance();
+    Vector local = downloads.getLocalPartsForLibrary(storyId);
     if (local != null && local.size() > 0) {
       openLocal(entry, local, storyPage);
+      return;
+    }
+    // A download folder without readable chapters must not fall through to a
+    // loading alert that never ends. Tell the user instead of hanging.
+    if (downloads.hasLocalStory(storyId)) {
+      navigator.showAlert(Lang.tr("wattpad.open_error"), AlertType.ERROR);
       return;
     }
     loading = true;

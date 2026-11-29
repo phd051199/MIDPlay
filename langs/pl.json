@@ -723,6 +723,7 @@
     "chapters_short": "rozdz.",
     "mature": "18+",
     "error": "Nie można wczytać rozdziału",
+    "open_error": "Nie można otworzyć pobranej historii",
     "users": "Autorzy",
     "user_stories": "Historie autorstwa {0}",
     "user_not_found": "Nie znaleziono użytkownika",

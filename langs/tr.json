@@ -723,6 +723,7 @@
     "chapters_short": "böl.",
     "mature": "18+",
     "error": "Bölüm yüklenemedi",
+    "open_error": "İndirilen hikaye açılamadı",
     "users": "Yazarlar",
     "user_stories": "{0} tarafından yazılan hikâyeler",
     "user_not_found": "Kullanıcı bulunamadı",

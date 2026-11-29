@@ -117,6 +117,10 @@ public final class WattpadDownloadManager implements CommandListener {
     return storyDir(storyId) + sanitize(partId) + CHAPTER_SUFFIX;
   }
 
+  private static String partKey(String storyId, String partId) {
+    return storyId + "/" + partId;
+  }
+
   /** Keeps folder/file names safe for every JSR-75 implementation. */
   private static String sanitize(String value) {
     if (value == null) {
@@ -146,6 +150,116 @@ public final class WattpadDownloadManager implements CommandListener {
   public Vector getLocalParts(String storyId) {
     LocalStory story = story(storyId);
     return story == null ? null : story.parts;
+  }
+
+  /** True when the story has a download folder, even if its metadata is unreadable. */
+  public boolean hasLocalStory(String storyId) {
+    return storyId != null && exists(storyDir(storyId));
+  }
+
+  /**
+   * Chapter list from the saved metadata, falling back to the chapter files themselves when
+   * story.json is missing or corrupt. Chapter filenames are sanitized, but sanitizing them again
+   * is a no-op, so they can still be passed to readChapter().
+   */
+  public Vector getLocalPartsForLibrary(String storyId) {
+    Vector parts = getLocalParts(storyId);
+    if (parts != null && parts.size() > 0) {
+      return parts;
+    }
+    if (storyId == null) {
+      return null;
+    }
+    FileConnection dir = null;
+    try {
+      String path = storyDir(storyId);
+      if (!exists(path)) {
+        return null;
+      }
+      dir = (FileConnection) Connector.open(path, Connector.READ);
+      Enumeration files = dir.list();
+      Vector found = new Vector();
+      while (files != null && files.hasMoreElements()) {
+        String name = (String) files.nextElement();
+        if (name == null || !name.endsWith(CHAPTER_SUFFIX)) {
+          continue;
+        }
+        String id = name.substring(0, name.length() - CHAPTER_SUFFIX.length());
+        if (id.length() > 0) {
+          found.addElement(new String[] {id, ""});
+        }
+      }
+      sortParts(found);
+      return found.size() > 0 ? found : null;
+    } catch (Exception e) {
+      return null;
+    } finally {
+      closeQuietly(dir);
+    }
+  }
+
+  private static void sortParts(Vector parts) {
+    for (int i = 1; i < parts.size(); i++) {
+      String[] current = (String[]) parts.elementAt(i);
+      int j = i - 1;
+      while (j >= 0) {
+        String[] previous = (String[]) parts.elementAt(j);
+        if (comparePartIds(previous[0], current[0]) <= 0) {
+          break;
+        }
+        parts.setElementAt(previous, j + 1);
+        j--;
+      }
+      parts.setElementAt(current, j + 1);
+    }
+  }
+
+  private static int comparePartIds(String a, String b) {
+    try {
+      long left = Long.parseLong(a);
+      long right = Long.parseLong(b);
+      return left < right ? -1 : (left > right ? 1 : 0);
+    } catch (Exception e) {
+      return a.compareTo(b);
+    }
+  }
+
+  /**
+   * Fills the chapter cache with one directory listing. The chapter list screen calls this before
+   * rendering so it does not open every chapter file individually on the UI thread.
+   */
+  public void cacheDownloadedParts(String storyId) {
+    LocalStory story = story(storyId);
+    if (story == null) {
+      return;
+    }
+    FileConnection dir = null;
+    try {
+      String path = storyDir(storyId);
+      if (!exists(path)) {
+        return;
+      }
+      dir = (FileConnection) Connector.open(path, Connector.READ);
+      Enumeration files = dir.list();
+      Hashtable names = new Hashtable();
+      while (files != null && files.hasMoreElements()) {
+        String name = (String) files.nextElement();
+        if (name != null && name.endsWith(CHAPTER_SUFFIX)) {
+          names.put(name, Boolean.TRUE);
+        }
+      }
+      for (int i = 0; i < story.parts.size(); i++) {
+        String[] part = (String[]) story.parts.elementAt(i);
+        String file = sanitize(part[WattpadApi.PART_ID]) + CHAPTER_SUFFIX;
+        chapterCache.put(
+            partKey(storyId, part[WattpadApi.PART_ID]),
+            names.containsKey(file) ? Boolean.TRUE : Boolean.FALSE);
+      }
+    } catch (Exception e) {
+      // isChapterDownloaded() still falls back to a per-file check.
+    } finally {
+      closeQuietly(dir);
+    }
   }
 
   /** Saved title of a downloaded story, or an empty string. */
@@ -182,7 +296,7 @@ public final class WattpadDownloadManager implements CommandListener {
     if (storyId == null || partId == null) {
       return false;
     }
-    String key = storyId + "/" + partId;
+    String key = partKey(storyId, partId);
     Object hit = chapterCache.get(key);
     if (hit != null) {
       return ((Boolean) hit).booleanValue();
@@ -209,7 +323,7 @@ public final class WattpadDownloadManager implements CommandListener {
       if (text == null || text.length() == 0) {
         return null;
       }
-      chapterCache.put(storyId + "/" + partId, Boolean.TRUE);
+      chapterCache.put(partKey(storyId, partId), Boolean.TRUE);
       return text;
     } catch (Exception e) {
       return null;
@@ -734,7 +848,7 @@ public final class WattpadDownloadManager implements CommandListener {
       writeFile(path, text);
       deleteFile(temp);
     }
-    chapterCache.put(storyId + "/" + partId, Boolean.TRUE);
+    chapterCache.put(partKey(storyId, partId), Boolean.TRUE);
   }
 
   private static String fileNameOf(String path) {
