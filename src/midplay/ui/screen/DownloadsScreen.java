@@ -1,8 +1,12 @@
 package midplay.ui.screen;
 
+import java.util.Vector;
 import javax.microedition.lcdui.AlertType;
 import javax.microedition.lcdui.Command;
+import javax.microedition.lcdui.CommandListener;
 import javax.microedition.lcdui.Displayable;
+import javax.microedition.lcdui.TextBox;
+import javax.microedition.lcdui.TextField;
 import midplay.model.Track;
 import midplay.model.Tracks;
 import midplay.store.Configuration;
@@ -18,6 +22,9 @@ import midplay.util.Utils;
 public final class DownloadsScreen extends BaseList {
   private final DownloadManager downloadManager = DownloadManager.getInstance();
   private Track[] tracks = new Track[0];
+  private Track[] allTracks = new Track[0];
+  private String searchQuery = "";
+  private boolean loadFailed;
   private int loadKey = 0;
   private final Command selectMultipleCommand =
       new Command(Lang.tr("action.select"), Command.SCREEN, 1);
@@ -26,6 +33,10 @@ public final class DownloadsScreen extends BaseList {
       new Command(Lang.tr("download.queue"), Command.SCREEN, 7);
   private final Command reorderCommand =
       new Command(Lang.tr("download.reorder"), Command.SCREEN, 8);
+  private final Command searchCommand =
+      new Command(Lang.tr("download.search"), Command.SCREEN, 9);
+  private final Command clearSearchCommand =
+      new Command(Lang.tr("download.clear_search"), Command.SCREEN, 10);
   private boolean reorderMode;
   private int reorderPick = -1;
   private Track[] reorderTracks;
@@ -41,6 +52,8 @@ public final class DownloadsScreen extends BaseList {
     addCommand(selectMultipleCommand);
     addCommand(inProgressCommand);
     addCommand(reorderCommand);
+    addCommand(searchCommand);
+    addCommand(clearSearchCommand);
     populateItems();
   }
 
@@ -77,13 +90,9 @@ public final class DownloadsScreen extends BaseList {
                     if (key != loadKey) {
                       return;
                     }
-                    tracks = result;
-                    DownloadsScreen.this.deleteAll();
-                    populateTrackItems();
-                    if (failure) {
-                      DownloadsScreen.this.append(Lang.tr("status.error"), null);
-                    }
-                    Utils.clampAndSelect(DownloadsScreen.this, restoreIndex);
+                    allTracks = result;
+                    loadFailed = failure;
+                    renderList(restoreIndex);
                   }
                 });
           }
@@ -100,6 +109,62 @@ public final class DownloadsScreen extends BaseList {
       base = base + "\n" + artist;
     }
     return base;
+  }
+
+  private void renderList(int restoreIndex) {
+    applySearch();
+    this.deleteAll();
+    populateTrackItems();
+    if (loadFailed) {
+      this.append(Lang.tr("status.error"), null);
+    }
+    Utils.clampAndSelect(this, restoreIndex);
+    setTitle(
+        Lang.tr("menu.downloads")
+            + (searchQuery.length() > 0 ? "  [" + searchQuery + "]" : ""));
+  }
+
+  private void applySearch() {
+    if (searchQuery.length() == 0) {
+      tracks = allTracks;
+      return;
+    }
+    String query = searchQuery.toLowerCase();
+    Vector found = new Vector();
+    for (int i = 0; i < allTracks.length; i++) {
+      Track track = allTracks[i];
+      if (matchesSearch(track.getName(), query) || matchesSearch(track.getArtist(), query)) {
+        found.addElement(track);
+      }
+    }
+    tracks = new Track[found.size()];
+    for (int i = 0; i < tracks.length; i++) {
+      tracks[i] = (Track) found.elementAt(i);
+    }
+  }
+
+  private static boolean matchesSearch(String value, String query) {
+    return value != null && value.toLowerCase().indexOf(query) >= 0;
+  }
+
+  private void promptSearch() {
+    final TextBox box = new TextBox(Lang.tr("download.search"), searchQuery, 100, TextField.ANY);
+    box.addCommand(Commands.ok());
+    box.addCommand(Commands.cancel());
+    box.setCommandListener(
+        new CommandListener() {
+          public void commandAction(Command command, Displayable displayable) {
+            if (command == Commands.ok()) {
+              String value = box.getString();
+              searchQuery = value == null ? "" : value.trim();
+              navigator.back();
+              renderList(0);
+            } else if (command == Commands.cancel()) {
+              navigator.back();
+            }
+          }
+        });
+    navigator.forward(box);
   }
 
   protected void handleSelection() {
@@ -151,6 +216,13 @@ public final class DownloadsScreen extends BaseList {
       navigator.forward(new DownloadQueueScreen(navigator));
     } else if (c == reorderCommand) {
       startReorder();
+    } else if (c == searchCommand) {
+      promptSearch();
+    } else if (c == clearSearchCommand) {
+      if (searchQuery.length() > 0) {
+        searchQuery = "";
+        renderList(0);
+      }
     }
   }
 
@@ -172,6 +244,8 @@ public final class DownloadsScreen extends BaseList {
     removeCommand(selectMultipleCommand);
     removeCommand(inProgressCommand);
     removeCommand(reorderCommand);
+    removeCommand(searchCommand);
+    removeCommand(clearSearchCommand);
     removeCommand(Commands.back());
     removeCommand(Commands.playerNowPlaying());
     addCommand(Commands.formSave());
@@ -229,6 +303,8 @@ public final class DownloadsScreen extends BaseList {
     addCommand(selectMultipleCommand);
     addCommand(inProgressCommand);
     addCommand(reorderCommand);
+    addCommand(searchCommand);
+    addCommand(clearSearchCommand);
     addCommand(Commands.back());
     addCommand(Commands.playerNowPlaying());
   }
@@ -262,7 +338,7 @@ public final class DownloadsScreen extends BaseList {
   }
 
   private void confirmClearAll() {
-    if (tracks == null || tracks.length == 0) {
+    if (allTracks == null || allTracks.length == 0) {
       return;
     }
     navigator.showConfirmationAlert(
@@ -282,7 +358,8 @@ public final class DownloadsScreen extends BaseList {
       tracks = new Track[0];
     }
     if (tracks.length == 0) {
-      this.append(Lang.tr("status.no_data"), null);
+      this.append(
+          Lang.tr(searchQuery.length() == 0 ? "status.no_data" : "download.no_results"), null);
       return;
     }
     String[] artUrls = new String[tracks.length];

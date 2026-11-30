@@ -190,7 +190,10 @@
     "queue_waiting": "{0} seçili indirme başlatılıyor",
     "queue_finished": "İndirmeler bitti (başarılı / başarısız): {0}",
     "minimize": "Simge durumuna küçült",
-    "reorder": "İndirmeleri yeniden sırala"
+    "reorder": "İndirmeleri yeniden sırala",
+    "search": "İndirmelerde ara",
+    "clear_search": "Aramayı temizle",
+    "no_results": "Eşleşen indirme yok"
   },
   "playlist": {
     "add_track": "Çalma Listesine Ekle",

@@ -190,7 +190,10 @@
     "queue_waiting": "Rozpoczynanie {0} wybranych pobrań",
     "queue_finished": "Pobrania zakończone (sukces / błąd): {0}",
     "minimize": "Minimalizuj",
-    "reorder": "Zmień kolejność pobrań"
+    "reorder": "Zmień kolejność pobrań",
+    "search": "Szukaj w pobranych",
+    "clear_search": "Wyczyść wyszukiwanie",
+    "no_results": "Brak pasujących pobrań"
   },
   "playlist": {
     "add_track": "Dodaj do playlisty",

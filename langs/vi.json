@@ -190,7 +190,10 @@
     "queue_waiting": "Bắt đầu {0} bản tải xuống đã chọn",
     "queue_finished": "Tải xuống xong (thành công / thất bại): {0}",
     "minimize": "Thu nhỏ",
-    "reorder": "Sắp xếp lại bản tải xuống"
+    "reorder": "Sắp xếp lại bản tải xuống",
+    "search": "Tìm trong tải xuống",
+    "clear_search": "Xóa tìm kiếm",
+    "no_results": "Không có tải xuống phù hợp"
   },
   "playlist": {
     "add_track": "Thêm vào playlist",
