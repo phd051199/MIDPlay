@@ -26,6 +26,7 @@ public final class YoutubeVideoScreen extends BaseForm {
   private final ImageItem imageItem = new ImageItem(null, null, ImageItem.LAYOUT_CENTER, null);
   private final StringItem content = new StringItem(null, "");
   private final Command playCommand;
+  private final Command videoCommand;
   private final Command downloadCommand;
   private final Command saveCommand;
   private final Command removeSavedCommand;
@@ -42,6 +43,7 @@ public final class YoutubeVideoScreen extends BaseForm {
     append(content);
 
     playCommand = new Command(Lang.tr("youtube.play"), Command.SCREEN, 1);
+    videoCommand = new Command(Lang.tr("youtube.play_video"), Command.SCREEN, 2);
     downloadCommand = new Command(Lang.tr("youtube.download"), Command.SCREEN, 2);
     saveCommand = new Command(Lang.tr("youtube.save"), Command.SCREEN, 3);
     removeSavedCommand = new Command(Lang.tr("youtube.remove_saved"), Command.SCREEN, 3);
@@ -50,6 +52,7 @@ public final class YoutubeVideoScreen extends BaseForm {
 
     if (value(YoutubeApi.VIDEO_ID).length() > 0) {
       addCommand(playCommand);
+      addCommand(videoCommand);
       addCommand(downloadCommand);
       addCommand(saveCommand);
       addCommand(shareCommand);
@@ -65,6 +68,8 @@ public final class YoutubeVideoScreen extends BaseForm {
       PlayerNavHelper.showNowPlaying(navigator);
     } else if (c == playCommand) {
       play();
+    } else if (c == videoCommand) {
+      playVideo();
     } else if (c == downloadCommand) {
       DownloadActions.downloadTrack(navigator, toTrack());
     } else if (c == saveCommand) {
@@ -92,6 +97,19 @@ public final class YoutubeVideoScreen extends BaseForm {
     String title = value(YoutubeApi.VIDEO_TITLE);
     PlayerNavHelper.playSingleTrack(
         title.length() == 0 ? value(YoutubeApi.VIDEO_ID) : title, track, navigator);
+  }
+
+  private void playVideo() {
+    String id = value(YoutubeApi.VIDEO_ID);
+    if (id.length() == 0) {
+      return;
+    }
+    String title = value(YoutubeApi.VIDEO_TITLE);
+    if (title.length() == 0) {
+      title = id;
+    }
+    navigator.forward(
+        new VideoPlayerCanvas(title, YoutubeApi.videoStreamUrl(id), navigator));
   }
 
   private Track toTrack() {

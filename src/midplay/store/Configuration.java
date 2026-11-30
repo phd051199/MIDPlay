@@ -56,6 +56,10 @@ public class Configuration {
   /** S60Tube renders YouTube search and opens audio/video streams over plain HTTP. */
   public static final String DEFAULT_YOUTUBE_URL = "http://s60tube.io.vn";
 
+  /** Server-side transcode endpoint that turns a YouTube id into a small 3GP stream. */
+  public static final String DEFAULT_YOUTUBE_VIDEO_URL =
+      "http://opentty.fun/dist/debug/ytvideo.php";
+
   public static final String DEFAULT_HTTP_PROXY = "http://opentty.fun/proxy.php";
 
   public static final String DEFAULT_PINTEREST_API_URL = "http://opentty.fun/pinterest.php";

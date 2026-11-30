@@ -40,7 +40,7 @@ OPENTTY_RES_DIR="$BUILD_DIR/opentty-res"
 JSR135_STUB_DIR="tools/jsr135-api"
 JSR135_STUB_JAR="$BUILD_DIR/jsr135-api.jar"
 DIST_DIR="dist"
-VERSION="26.11.51"
+VERSION="26.11.52"
 DEPLOY_DIR="${DEPLOY_DIR:-/var/www/opentty/dist}"
 
 # ProGuard (and only ProGuard) runs on any modern JDK.
@@ -154,7 +154,8 @@ echo "• Prepare JSR-135 recording API"
 mkdir -p "$BUILD_DIR/jsr135-api"
 "$JAVAC" -source 1.3 -target 1.3 -g:none -bootclasspath "$BOOTCP" \
   -d "$BUILD_DIR/jsr135-api" \
-  "$JSR135_STUB_DIR/javax/microedition/media/control/RecordControl.java"
+  "$JSR135_STUB_DIR/javax/microedition/media/control/RecordControl.java" \
+  "$JSR135_STUB_DIR/javax/microedition/media/control/VideoControl.java"
 "$JAR_TOOL" cf "$JSR135_STUB_JAR" -C "$BUILD_DIR/jsr135-api" .
 BOOTCP="$BOOTCP:$JSR135_STUB_JAR"
 
