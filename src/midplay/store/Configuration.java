@@ -50,7 +50,11 @@ public class Configuration {
   public static final String MENU_WATTPAD = "menu.wattpad";
   public static final String MENU_PINTEREST = "menu.pinterest";
   public static final String MENU_REDDIT = "menu.reddit";
+  public static final String MENU_YOUTUBE = "menu.youtube";
   public static final String MENU_TELEPROMPTER = "menu.teleprompter";
+
+  /** S60Tube renders YouTube search and opens audio/video streams over plain HTTP. */
+  public static final String DEFAULT_YOUTUBE_URL = "http://s60tube.io.vn";
 
   public static final String DEFAULT_HTTP_PROXY = "http://opentty.fun/proxy.php";
 
@@ -65,6 +69,7 @@ public class Configuration {
 
   public static final String DEFAULT_REDDIT_API_URL = "http://opentty.fun/reddit.php";
   public static final String DEFAULT_REDDIT_IMAGE_PROXY = "http://opentty.fun/proxy.php?url=";
+  public static final String DEFAULT_YOUTUBE_IMAGE_PROXY = "http://opentty.fun/proxy.php?url=";
   public static final int DEFAULT_REDDIT_POSTS_PER_PAGE = 20;
   public static final int REDDIT_POSTS_PER_PAGE_MIN = 1;
   public static final int REDDIT_POSTS_PER_PAGE_MAX = 25;
@@ -209,6 +214,7 @@ public class Configuration {
   public static Image wattpadIcon;
   public static Image pinterestIcon;
   public static Image redditIcon;
+  public static Image youtubeIcon;
   public static Image fileExplorerIcon;
   public static Image folderBadgeIcon;
   public static Image musicBadgeIcon;
@@ -253,12 +259,26 @@ public class Configuration {
     wattpadIcon = Utils.resizeImageToFit(Image.createImage("/wattpad.png"), 36, 36);
     pinterestIcon = Utils.resizeImageToFit(Image.createImage("/pinterest.png"), 36, 36);
     redditIcon = Utils.resizeImageToFit(Image.createImage("/reddit.png"), 36, 36);
+    youtubeIcon = createYoutubeIcon();
     fileExplorerIcon = createFileExplorerIcon();
 
     folderBadgeIcon = Utils.resizeImageToFit(folderIcon, BADGE_SIZE, BADGE_SIZE);
     musicBadgeIcon = Utils.resizeImageToFit(musicIcon, BADGE_SIZE, BADGE_SIZE);
 
     loadPlayerIcons();
+  }
+
+  private static Image createYoutubeIcon() {
+    Image image = Image.createImage(36, 36);
+    Graphics graphics = image.getGraphics();
+    // Red player badge with a white play triangle.
+    graphics.setColor(0x9E0000);
+    graphics.fillRoundRect(2, 6, 32, 24, 7, 7);
+    graphics.setColor(0xD90000);
+    graphics.fillRoundRect(3, 5, 30, 24, 7, 7);
+    graphics.setColor(0xFFFFFF);
+    graphics.fillTriangle(15, 12, 15, 23, 25, 17);
+    return image;
   }
 
   private static Image createNotesIcon() {

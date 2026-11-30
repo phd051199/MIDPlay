@@ -94,6 +94,7 @@
     "wattpad": "Wattpad",
     "pinterest": "Pinterest",
     "reddit": "Reddit",
+    "youtube": "YouTube",
     "discord": "Discord",
     "discofi": "Discofi"
   },
@@ -890,5 +891,35 @@
     "empty": "Boş metin",
     "edit_title": "Teleprompter Düzenle",
     "open": "Teleprompterda Aç"
+  },
+  "youtube": {
+    "title": "YouTube",
+    "search_field": "YouTube'da ara",
+    "loading": "YouTube yükleniyor...",
+    "empty": "Video bulunamadı",
+    "results": "{0} için sonuçlar",
+    "more": "Daha fazla yükle",
+    "end": "Başka sonuç yok",
+    "channel": "Kanal",
+    "duration": "Süre",
+    "stats": "Görüntüleme",
+    "link": "Bağlantı",
+    "play": "Sesi çal",
+    "download": "MP3 indir",
+    "save": "Favorilere ekle",
+    "remove_saved": "Favorilerden çıkar",
+    "saved": "Favorilere eklendi",
+    "already_saved": "Zaten favorilerde",
+    "removed_saved": "Favorilerden çıkarıldı",
+    "save_error": "Favori kaydedilemedi",
+    "share": "Paylaş",
+    "open_browser": "Tarayıcıda aç",
+    "browser_error": "Tarayıcı açılamadı",
+    "favorites": "YouTube favorileri",
+    "favorites_empty": "Henüz favori video yok",
+    "clear_all": "Favorileri temizle",
+    "clear_confirm": "Tüm YouTube favorileri temizlensin mi?",
+    "open": "Aç",
+    "remove": "Kaldır"
   }
 }

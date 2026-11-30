@@ -51,6 +51,7 @@ import midplay.ui.screen.TasksScreen;
 import midplay.ui.screen.PinterestScreen;
 import midplay.ui.screen.RedditScreen;
 import midplay.ui.screen.WattpadScreen;
+import midplay.ui.screen.YoutubeScreen;
 import midplay.ui.screen.TeleprompterScreen;
 import midplay.util.Lang;
 import midplay.util.Utils;
@@ -149,6 +150,7 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     registerMenuAction(Configuration.MENU_WATTPAD);
     registerMenuAction(Configuration.MENU_PINTEREST);
     registerMenuAction(Configuration.MENU_REDDIT);
+    registerMenuAction(Configuration.MENU_YOUTUBE);
     registerMenuAction(Configuration.MENU_TELEPROMPTER);
   }
 
@@ -381,9 +383,9 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
    * Opens one of MIDPlay's own screens when the user types a shortcut in Open URI. Returns {@code
    * false} when the text is not a known shortcut, so the caller can treat it as a real URI.
    *
-   * <p>Accepted shortcuts: {@code wattpad}, {@code pinterest}, {@code reddit}, {@code mpgram},
-   * {@code notes}, {@code tasks} and {@code playing}. The {@code htop} diagnostic and the
-   * {@code speedtest} tool are handled by the Open URI screen itself.
+   * <p>Accepted shortcuts: {@code wattpad}, {@code pinterest}, {@code reddit}, {@code youtube},
+   * {@code mpgram}, {@code notes}, {@code tasks} and {@code playing}. The {@code htop} diagnostic
+   * and the {@code speedtest} tool are handled by the Open URI screen itself.
    */
   public boolean openInternalUri(String uri) {
     String key = internalUriKey(uri);
@@ -404,6 +406,9 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     }
     if (key.equalsIgnoreCase("reddit")) {
       return Configuration.MENU_REDDIT;
+    }
+    if (key.equalsIgnoreCase("youtube") || key.equalsIgnoreCase("yt")) {
+      return Configuration.MENU_YOUTUBE;
     }
     if (key.equalsIgnoreCase("mpgram")) {
       return Configuration.MENU_MPGRAM;
@@ -457,6 +462,8 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
       goToPinterestScreen();
     } else if (Configuration.MENU_REDDIT.equals(key)) {
       goToRedditScreen();
+    } else if (Configuration.MENU_YOUTUBE.equals(key)) {
+      goToYoutubeScreen();
     } else if (Configuration.MENU_MPGRAM.equals(key)) {
       openMPGram();
     } else if (Configuration.MENU_GITHUB.equals(key)) {
@@ -895,6 +902,10 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
 
   private void goToRedditScreen() {
     navigator.forward(new RedditScreen(navigator));
+  }
+
+  private void goToYoutubeScreen() {
+    navigator.forward(new YoutubeScreen(navigator));
   }
 
   private void goToTeleprompterScreen() {

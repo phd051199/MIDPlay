@@ -53,6 +53,10 @@ public final class UriRouter {
       RedditLinks.open(navigator, value);
       return true;
     }
+    if (YoutubeLinks.isYoutube(value)) {
+      YoutubeLinks.open(navigator, value);
+      return true;
+    }
     if (allowHostApps && isGitHub(value)) {
       MIDPlay.getInstance().openGitHubUri(value);
       return true;

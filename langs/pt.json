@@ -103,6 +103,7 @@
     "wattpad": "Wattpad",
     "pinterest": "Pinterest",
     "reddit": "Reddit",
+    "youtube": "YouTube",
     "discord": "Discord",
     "discofi": "Discofi"
   },
@@ -950,5 +951,35 @@
     "empty": "Texto vazio",
     "edit_title": "Editar Teleprompter",
     "open": "Abrir no Teleprompter"
+  },
+  "youtube": {
+    "title": "YouTube",
+    "search_field": "Pesquisar no YouTube",
+    "loading": "Carregando YouTube...",
+    "empty": "Nenhum vídeo encontrado",
+    "results": "Resultados para {0}",
+    "more": "Carregar mais",
+    "end": "Não há mais resultados",
+    "channel": "Canal",
+    "duration": "Duração",
+    "stats": "Visualizações",
+    "link": "Link",
+    "play": "Reproduzir áudio",
+    "download": "Baixar MP3",
+    "save": "Adicionar aos favoritos",
+    "remove_saved": "Remover dos favoritos",
+    "saved": "Adicionado aos favoritos",
+    "already_saved": "Já está nos favoritos",
+    "removed_saved": "Removido dos favoritos",
+    "save_error": "Falha ao salvar favorito",
+    "share": "Compartilhar",
+    "open_browser": "Abrir no navegador",
+    "browser_error": "Não foi possível abrir o navegador",
+    "favorites": "Favoritos do YouTube",
+    "favorites_empty": "Nenhum vídeo favorito ainda",
+    "clear_all": "Limpar favoritos",
+    "clear_confirm": "Limpar todos os favoritos do YouTube?",
+    "open": "Abrir",
+    "remove": "Remover"
   }
 }

@@ -94,6 +94,7 @@
     "wattpad": "Wattpad",
     "pinterest": "Pinterest",
     "reddit": "Reddit",
+    "youtube": "YouTube",
     "discord": "Discord",
     "discofi": "Discofi"
   },
@@ -890,5 +891,35 @@
     "empty": "טקסט ריק",
     "edit_title": "ערוך טלפרומפטר",
     "open": "פתח בטלפרומפטר"
+  },
+  "youtube": {
+    "title": "יוטיוב",
+    "search_field": "חיפוש ביוטיוב",
+    "loading": "טוען יוטיוב...",
+    "empty": "לא נמצאו סרטונים",
+    "results": "תוצאות עבור {0}",
+    "more": "טען עוד",
+    "end": "אין תוצאות נוספות",
+    "channel": "ערוץ",
+    "duration": "משך",
+    "stats": "צפיות",
+    "link": "קישור",
+    "play": "הפעל שמע",
+    "download": "הורד MP3",
+    "save": "הוסף למועדפים",
+    "remove_saved": "הסר מהמועדפים",
+    "saved": "נוסף למועדפים",
+    "already_saved": "כבר במועדפים",
+    "removed_saved": "הוסר מהמועדפים",
+    "save_error": "שמירת המועדף נכשלה",
+    "share": "שתף",
+    "open_browser": "פתח בדפדפן",
+    "browser_error": "לא ניתן לפתוח את הדפדפן",
+    "favorites": "מועדפי יוטיוב",
+    "favorites_empty": "אין עדיין סרטונים מועדפים",
+    "clear_all": "נקה מועדפים",
+    "clear_confirm": "לנקות את כל מועדפי יוטיוב?",
+    "open": "פתח",
+    "remove": "הסר"
   }
 }

@@ -94,6 +94,7 @@
     "wattpad": "Wattpad",
     "pinterest": "Pinterest",
     "reddit": "Reddit",
+    "youtube": "YouTube",
     "discord": "Discord",
     "discofi": "Discofi"
   },
@@ -890,5 +891,35 @@
     "empty": "Trống",
     "edit_title": "Chỉnh sửa Teleprompter",
     "open": "Mở trong Teleprompter"
+  },
+  "youtube": {
+    "title": "YouTube",
+    "search_field": "Tìm kiếm trên YouTube",
+    "loading": "Đang tải YouTube...",
+    "empty": "Không tìm thấy video",
+    "results": "Kết quả cho {0}",
+    "more": "Tải thêm",
+    "end": "Không còn kết quả",
+    "channel": "Kênh",
+    "duration": "Thời lượng",
+    "stats": "Lượt xem",
+    "link": "Liên kết",
+    "play": "Phát âm thanh",
+    "download": "Tải MP3",
+    "save": "Thêm vào yêu thích",
+    "remove_saved": "Xóa khỏi yêu thích",
+    "saved": "Đã thêm vào yêu thích",
+    "already_saved": "Đã có trong yêu thích",
+    "removed_saved": "Đã xóa khỏi yêu thích",
+    "save_error": "Không lưu được yêu thích",
+    "share": "Chia sẻ",
+    "open_browser": "Mở trong trình duyệt",
+    "browser_error": "Không mở được trình duyệt",
+    "favorites": "Video yêu thích YouTube",
+    "favorites_empty": "Chưa có video yêu thích",
+    "clear_all": "Xóa tất cả yêu thích",
+    "clear_confirm": "Xóa tất cả video yêu thích YouTube?",
+    "open": "Mở",
+    "remove": "Xóa"
   }
 }
