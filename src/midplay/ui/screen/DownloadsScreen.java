@@ -167,6 +167,19 @@ public final class DownloadsScreen extends BaseList {
     navigator.forward(box);
   }
 
+  /**
+   * While a search is active, Back first clears the filter and shows every download instead of
+   * leaving to the MIDPlay menu. A second Back then exits as usual.
+   */
+  public void commandAction(Command c, Displayable d) {
+    if (!reorderMode && c == Commands.back() && searchQuery.length() > 0) {
+      searchQuery = "";
+      renderList(0);
+      return;
+    }
+    super.commandAction(c, d);
+  }
+
   protected void handleSelection() {
     if (reorderMode) {
       reorderSelection(getSelectedIndex());
