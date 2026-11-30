@@ -38,18 +38,6 @@ public final class YoutubeApi {
     return baseUrl() + "/audioplayback?v=" + Utils.urlEncode(videoId == null ? "" : videoId);
   }
 
-  /** 3GP stream produced by the experimental server-side transcoder. */
-  public static String videoStreamUrl(String videoId) {
-    return Configuration.DEFAULT_YOUTUBE_VIDEO_URL
-        + "?v="
-        + Utils.urlEncode(videoId == null ? "" : videoId);
-  }
-
-  /** Built-in test clip used to validate 3GP playback on a device. */
-  public static String demoVideoStreamUrl() {
-    return Configuration.DEFAULT_YOUTUBE_VIDEO_URL + "?demo=1&d=10";
-  }
-
   public static String videoPageUrl(String videoId) {
     return baseUrl() + "/video/" + Utils.urlEncode(videoId == null ? "" : videoId);
   }

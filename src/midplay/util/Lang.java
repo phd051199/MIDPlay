@@ -94,8 +94,7 @@ public class Lang {
     "loop.error.mark", "loop.error.not_ready", "loop.error.format", "loop.error.span", "teleprompter.edit", "teleprompter.save", "teleprompter.clear", "teleprompter.empty", "teleprompter.edit_title", "teleprompter.open",
     "youtube.title", "youtube.search_field", "youtube.loading", "youtube.empty", "youtube.results", "youtube.more", "youtube.end", "youtube.channel", "youtube.duration", "youtube.stats",
     "youtube.link", "youtube.play", "youtube.download", "youtube.save", "youtube.remove_saved", "youtube.saved", "youtube.already_saved", "youtube.removed_saved", "youtube.save_error", "youtube.share",
-    "youtube.open_browser", "youtube.play_video", "youtube.video_pause", "youtube.video_resume", "youtube.video_loading", "youtube.video_error", "youtube.video_unsupported", "youtube.test_video", "youtube.browser_error", "youtube.favorites",
-    "youtube.favorites_empty", "youtube.clear_all", "youtube.clear_confirm", "youtube.open", "youtube.remove"
+    "youtube.open_browser", "youtube.browser_error", "youtube.favorites", "youtube.favorites_empty", "youtube.clear_all", "youtube.clear_confirm", "youtube.open", "youtube.remove"
   };
 
   private static class EN {
@@ -268,9 +267,8 @@ public class Lang {
       "Load more", "No more results", "Channel", "Duration", "Views",
       "Link", "Play audio", "Download MP3", "Add to favorites", "Remove from favorites",
       "Added to favorites", "Already in favorites", "Removed from favorites", "Failed to save favorite", "Share",
-      "Open in browser", "Play video (experimental)", "Pause", "Resume", "Preparing video...",
-      "Could not play the video. The device may not support 3GP/H.263.", "This device does not support video playback", "Test video (experimental)", "Could not open the browser", "YouTube favorites",
-      "No favorite videos yet", "Clear favorites", "Clear all YouTube favorites?", "Open", "Remove"
+      "Open in browser", "Could not open the browser", "YouTube favorites", "No favorite videos yet", "Clear favorites",
+      "Clear all YouTube favorites?", "Open", "Remove"
     };
   }
 
@@ -444,9 +442,8 @@ public class Lang {
       "טען עוד", "אין תוצאות נוספות", "ערוץ", "משך", "צפיות",
       "קישור", "הפעל שמע", "הורד MP3", "הוסף למועדפים", "הסר מהמועדפים",
       "נוסף למועדפים", "כבר במועדפים", "הוסר מהמועדפים", "שמירת המועדף נכשלה", "שתף",
-      "פתח בדפדפן", "הפעל וידאו (ניסיוני)", "השהה", "המשך", "מכין וידאו...",
-      "לא ניתן להפעיל את הווידאו. ייתכן שהמכשיר אינו תומך ב-3GP/H.263.", "מכשיר זה אינו תומך בהפעלת וידאו", "בדיקת וידאו (ניסיוני)", "לא ניתן לפתוח את הדפדפן", "מועדפי יוטיוב",
-      "אין עדיין סרטונים מועדפים", "נקה מועדפים", "לנקות את כל מועדפי יוטיוב?", "פתח", "הסר"
+      "פתח בדפדפן", "לא ניתן לפתוח את הדפדפן", "מועדפי יוטיוב", "אין עדיין סרטונים מועדפים", "נקה מועדפים",
+      "לנקות את כל מועדפי יוטיוב?", "פתח", "הסר"
     };
   }
 
@@ -620,9 +617,8 @@ public class Lang {
       "Wczytaj więcej", "Brak dalszych wyników", "Kanał", "Czas trwania", "Wyświetlenia",
       "Link", "Odtwórz audio", "Pobierz MP3", "Dodaj do ulubionych", "Usuń z ulubionych",
       "Dodano do ulubionych", "Już w ulubionych", "Usunięto z ulubionych", "Nie udało się zapisać ulubionego", "Udostępnij",
-      "Otwórz w przeglądarce", "Odtwórz wideo (eksperymentalne)", "Wstrzymaj", "Wznów", "Przygotowywanie wideo...",
-      "Nie udało się odtworzyć wideo. Urządzenie może nie obsługiwać 3GP/H.263.", "To urządzenie nie obsługuje odtwarzania wideo", "Testuj wideo (eksperymentalne)", "Nie można otworzyć przeglądarki", "Ulubione YouTube",
-      "Brak ulubionych filmów", "Wyczyść ulubione", "Wyczyścić wszystkie ulubione YouTube?", "Otwórz", "Usuń"
+      "Otwórz w przeglądarce", "Nie można otworzyć przeglądarki", "Ulubione YouTube", "Brak ulubionych filmów", "Wyczyść ulubione",
+      "Wyczyścić wszystkie ulubione YouTube?", "Otwórz", "Usuń"
     };
   }
 
@@ -796,9 +792,8 @@ public class Lang {
       "Carregar mais", "Não há mais resultados", "Canal", "Duração", "Visualizações",
       "Link", "Reproduzir áudio", "Baixar MP3", "Adicionar aos favoritos", "Remover dos favoritos",
       "Adicionado aos favoritos", "Já está nos favoritos", "Removido dos favoritos", "Falha ao salvar favorito", "Compartilhar",
-      "Abrir no navegador", "Reproduzir vídeo (experimental)", "Pausar", "Continuar", "Preparando vídeo...",
-      "Não foi possível reproduzir o vídeo. O aparelho pode não suportar 3GP/H.263.", "Este aparelho não suporta reprodução de vídeo", "Testar vídeo (experimental)", "Não foi possível abrir o navegador", "Favoritos do YouTube",
-      "Nenhum vídeo favorito ainda", "Limpar favoritos", "Limpar todos os favoritos do YouTube?", "Abrir", "Remover"
+      "Abrir no navegador", "Não foi possível abrir o navegador", "Favoritos do YouTube", "Nenhum vídeo favorito ainda", "Limpar favoritos",
+      "Limpar todos os favoritos do YouTube?", "Abrir", "Remover"
     };
   }
 
@@ -972,9 +967,8 @@ public class Lang {
       "Daha fazla yükle", "Başka sonuç yok", "Kanal", "Süre", "Görüntüleme",
       "Bağlantı", "Sesi çal", "MP3 indir", "Favorilere ekle", "Favorilerden çıkar",
       "Favorilere eklendi", "Zaten favorilerde", "Favorilerden çıkarıldı", "Favori kaydedilemedi", "Paylaş",
-      "Tarayıcıda aç", "Videoyu oynat (deneysel)", "Duraklat", "Devam et", "Video hazırlanıyor...",
-      "Video oynatılamadı. Cihaz 3GP/H.263 desteklemiyor olabilir.", "Bu cihaz video oynatmayı desteklemiyor", "Videoyu test et (deneysel)", "Tarayıcı açılamadı", "YouTube favorileri",
-      "Henüz favori video yok", "Favorileri temizle", "Tüm YouTube favorileri temizlensin mi?", "Aç", "Kaldır"
+      "Tarayıcıda aç", "Tarayıcı açılamadı", "YouTube favorileri", "Henüz favori video yok", "Favorileri temizle",
+      "Tüm YouTube favorileri temizlensin mi?", "Aç", "Kaldır"
     };
   }
 
@@ -1148,9 +1142,8 @@ public class Lang {
       "Tải thêm", "Không còn kết quả", "Kênh", "Thời lượng", "Lượt xem",
       "Liên kết", "Phát âm thanh", "Tải MP3", "Thêm vào yêu thích", "Xóa khỏi yêu thích",
       "Đã thêm vào yêu thích", "Đã có trong yêu thích", "Đã xóa khỏi yêu thích", "Không lưu được yêu thích", "Chia sẻ",
-      "Mở trong trình duyệt", "Phát video (thử nghiệm)", "Tạm dừng", "Tiếp tục", "Đang chuẩn bị video...",
-      "Không thể phát video. Thiết bị có thể không hỗ trợ 3GP/H.263.", "Thiết bị này không hỗ trợ phát video", "Thử video (thử nghiệm)", "Không mở được trình duyệt", "Video yêu thích YouTube",
-      "Chưa có video yêu thích", "Xóa tất cả yêu thích", "Xóa tất cả video yêu thích YouTube?", "Mở", "Xóa"
+      "Mở trong trình duyệt", "Không mở được trình duyệt", "Video yêu thích YouTube", "Chưa có video yêu thích", "Xóa tất cả yêu thích",
+      "Xóa tất cả video yêu thích YouTube?", "Mở", "Xóa"
     };
   }
 
