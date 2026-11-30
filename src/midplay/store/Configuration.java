@@ -57,8 +57,7 @@ public class Configuration {
   public static final String DEFAULT_YOUTUBE_URL = "http://s60tube.io.vn";
 
   /** Server-side transcode endpoint that turns a YouTube id into a small 3GP stream. */
-  public static final String DEFAULT_YOUTUBE_VIDEO_URL =
-      "http://opentty.fun/dist/debug/ytvideo.php";
+  public static final String DEFAULT_YOUTUBE_VIDEO_URL = "http://opentty.fun/ytvideo.php";
 
   public static final String DEFAULT_HTTP_PROXY = "http://opentty.fun/proxy.php";
 

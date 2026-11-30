@@ -11,6 +11,9 @@
 
 declare(strict_types=1);
 
+// Transcoding waits for ffmpeg, which may run for a while on slow servers.
+@set_time_limit(300);
+
 const YTVIDEO_CACHE = '/tmp/ytvideo/cache';
 const YTVIDEO_DEMO = '/tmp/ytvideo/sample.mp4';
 const YTVIDEO_SOURCE = 'http://s60tube.io.vn/videoplayback?v=';
@@ -106,6 +109,21 @@ $start = isset($_GET['t']) ? max(0, min(3600, (int) $_GET['t'])) : 0;
 $duration = isset($_GET['d']) ? max(10, min(180, (int) $_GET['d'])) : 120;
 
 if ($demo) {
+    // The demo clip is generated on first use so the image does not need to ship a binary.
+    if (!is_file(YTVIDEO_DEMO) || filesize(YTVIDEO_DEMO) < 1000) {
+        @mkdir(dirname(YTVIDEO_DEMO), 0777, true);
+        $generate = '/usr/bin/ffmpeg -hide_banner -loglevel error -y'
+            . ' -f lavfi -i testsrc2=size=320x240:rate=15'
+            . ' -f lavfi -i sine=frequency=440:sample_rate=44100'
+            . ' -t 15 -c:v mpeg4 -q:v 5 -c:a aac -b:a 64k '
+            . escapeshellarg(YTVIDEO_DEMO) . ' 2>&1';
+        $generateOutput = [];
+        $generateCode = 1;
+        exec($generate, $generateOutput, $generateCode);
+        if ($generateCode !== 0) {
+            ytvideo_fail(500, 'could not build demo clip');
+        }
+    }
     $source = YTVIDEO_DEMO;
     $cacheKey = 'demo-' . $start . '-' . $duration;
 } elseif (preg_match('/^[A-Za-z0-9_-]{6,20}$/', $id) === 1) {
