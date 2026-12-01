@@ -57,68 +57,10 @@ public final class PlayerNavHelper {
   }
 
   public static void playSingleTrack(String title, Track track, Navigator navigator) {
-    if (track == null) {
-      return;
-    }
     RecentManager.getInstance().recordTrack(track);
-    final PlayerScreen playerScreen = MIDPlay.getPlayerScreen();
-    if (shouldPrepareInBackground(track, playerScreen)) {
-      final String tTitle = title;
-      final Track tTrack = track;
-      final Navigator nav = navigator;
-      javax.microedition.lcdui.Command playNow = new javax.microedition.lcdui.Command(Lang.tr("player.play_now"), javax.microedition.lcdui.Command.OK, 1);
-      javax.microedition.lcdui.Command prepare = new javax.microedition.lcdui.Command(Lang.tr("player.prepare_background"), javax.microedition.lcdui.Command.SCREEN, 2);
-      javax.microedition.lcdui.Alert a = new javax.microedition.lcdui.Alert(null, Lang.tr("player.prepare_background") + "?", null, AlertType.CONFIRMATION);
-      a.addCommand(playNow);
-      a.addCommand(prepare);
-      a.addCommand(Commands.cancel());
-      a.setTimeout(javax.microedition.lcdui.Alert.FOREVER);
-      a.setCommandListener(new javax.microedition.lcdui.CommandListener() {
-        public void commandAction(javax.microedition.lcdui.Command c, javax.microedition.lcdui.Displayable d) {
-          if (c.getLabel().equals(Lang.tr("player.play_now"))) {
-            nav.dismissAlert();
-            Tracks single = new Tracks();
-            single.setTracks(new Track[] {tTrack});
-            playTrackFromList(tTitle, single, 0, 0L, nav);
-          } else if (c.getLabel().equals(Lang.tr("player.prepare_background"))) {
-            nav.dismissAlert();
-            if (playerScreen.getPlayerGUI().prepareInBackground(tTrack)) {
-              nav.showAlert(Lang.tr("player.preparing_background"), AlertType.CONFIRMATION);
-            } else {
-              Tracks single = new Tracks();
-              single.setTracks(new Track[] {tTrack});
-              playTrackFromList(tTitle, single, 0, 0L, nav);
-            }
-          } else {
-            nav.dismissAlert();
-          }
-        }
-      });
-      navigator.forward(a);
-      return;
-    }
     Tracks single = new Tracks();
     single.setTracks(new Track[] {track});
     playTrackFromList(title, single, 0, 0L, navigator);
-  }
-
-  private static boolean shouldPrepareInBackground(Track track, PlayerScreen playerScreen) {
-    if (track == null || playerScreen == null) {
-      return false;
-    }
-    midplay.player.PlayerGUI gui = playerScreen.getPlayerGUI();
-    if (gui == null || !gui.isBackgroundLoadingEnabled()) {
-      return false;
-    }
-    // Only when something is currently active; otherwise start playback normally.
-    if (!gui.isPlaying() && !gui.hasPlayer() && !gui.isLoading()) {
-      return false;
-    }
-    if (midplay.store.DownloadManager.getInstance().isDownloaded(track)) {
-      return false;
-    }
-    String url = track.getUrl();
-    return url != null && (url.startsWith("http://") || url.startsWith("https://"));
   }
 
   public static void addToQueue(Track[] toAdd, String title, Navigator navigator) {

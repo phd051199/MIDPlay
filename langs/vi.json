@@ -137,12 +137,7 @@
       "shuffle_off": "Đã tắt phát ngẫu nhiên danh sách phát"
     },
     "stop": "Dừng",
-    "volume": "Âm lượng",
-    "prepare_background": "Chuẩn bị trong nền",
-    "preparing_background": "Đang chuẩn bị trong nền...",
-    "prepared_ready": "Sẵn sàng phát: {0}",
-    "play_prepared": "Phát đã chuẩn bị",
-    "play_now": "Phát ngay"
+    "volume": "Âm lượng"
   },
   "details": {
     "title": "Chi tiết",
@@ -313,8 +308,7 @@
     "wattpad_mature": "Hiện truyện người lớn (Wattpad)",
     "wattpad_page_chars": "Ký tự mỗi trang",
     "wattpad_language": "Ngôn ngữ tìm kiếm",
-    "wattpad_path": "Thư mục Wattpad",
-    "background_loading": "Tải trong nền"
+    "wattpad_path": "Thư mục Wattpad"
   },
   "status": {
     "error": "Đã xảy ra lỗi",

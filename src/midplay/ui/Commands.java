@@ -77,10 +77,6 @@ public class Commands {
     return get("player.next", Command.SCREEN, 2);
   }
 
-  public static Command playerPlayPrepared() {
-    return get("player.play_prepared", Command.SCREEN, 2);
-  }
-
   public static Command playerPrevious() {
     return get("player.previous", Command.SCREEN, 3);
   }

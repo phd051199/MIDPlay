@@ -240,9 +240,6 @@ public class Configuration {
   public static final int PROXY_HTTPS_LINKS_OFF = 0;
   public static final int PROXY_HTTPS_LINKS_ON = 1;
 
-  public static final int BACKGROUND_LOADING_OFF = 0;
-  public static final int BACKGROUND_LOADING_ON = 1;
-
   public static Image folderIcon;
   public static Image musicIcon;
   public static Image searchIcon;
