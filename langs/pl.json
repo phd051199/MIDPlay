@@ -137,7 +137,12 @@
       "shuffle_off": "Losowe odtwarzanie playlisty wyłączone"
     },
     "stop": "Zatrzymaj",
-    "volume": "Głośność"
+    "volume": "Głośność",
+    "prepare_background": "Przygotuj w tle",
+    "preparing_background": "Przygotowywanie w tle...",
+    "prepared_ready": "Gotowe do odtworzenia: {0}",
+    "play_prepared": "Odtwórz przygotowane",
+    "play_now": "Odtwórz teraz"
   },
   "details": {
     "title": "Szczegóły",
@@ -308,7 +313,8 @@
     "wattpad_mature": "Pokaż opowiadania dla dorosłych (Wattpad)",
     "wattpad_page_chars": "Znaki na stronę",
     "wattpad_language": "Język wyszukiwania",
-    "wattpad_path": "Folder Wattpad"
+    "wattpad_path": "Folder Wattpad",
+    "background_loading": "Ładowanie w tle"
   },
   "status": {
     "error": "Wystąpił błąd",

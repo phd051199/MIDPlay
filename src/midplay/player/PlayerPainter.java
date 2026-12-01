@@ -691,10 +691,16 @@ public final class PlayerPainter {
       g.drawImage(prevImg, screen.prevX, screen.prevY, ANCHOR_HCENTER_VCENTER);
     }
 
-    Image nextImg =
-        (loading || !gui.canSkipForward()) ? Configuration.nextDimIcon : Configuration.nextIcon;
+    boolean canNext = gui.hasPreparedReady() || (!loading && gui.canSkipForward());
+    Image nextImg = canNext ? Configuration.nextIcon : Configuration.nextDimIcon;
     if (nextImg != null) {
       g.drawImage(nextImg, screen.nextX, screen.nextY, ANCHOR_HCENTER_VCENTER);
+    }
+    if (gui.hasPreparedReady()) {
+      g.setColor(Theme.getPrimaryColor());
+      int dotX = screen.nextX + (screen.buttonWidth / 2) - 3;
+      int dotY = screen.nextY - (screen.buttonHeight / 2) + 3;
+      g.fillArc(dotX, dotY, 6, 6, 0, 360);
     }
   }
 

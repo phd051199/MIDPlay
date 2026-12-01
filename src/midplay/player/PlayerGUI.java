@@ -78,6 +78,15 @@ public class PlayerGUI implements PlayerListener {
   private long cachedSampleTimeMs = 0L;
   private int cachedSessionId = -1;
 
+  // Background-prepared next track (web tracks). Kept realized/prefetched off the UI thread.
+  private volatile Thread prepareThread;
+  private int prepareSessionId = 1000000000;
+  private Track preparedTrack;
+  private PendingPlayback preparedPlayback;
+  private boolean preparedReady = false;
+  private boolean preparingBackground = false;
+  private String preparingBackgroundName;
+
   public PlayerGUI(PlayerScreen parent) {
     this.parent = parent;
     this.settingsManager = SettingsManager.getInstance();
@@ -105,6 +114,7 @@ public class PlayerGUI implements PlayerListener {
       }
     }
 
+    clearPreparedBackground(true);
     synchronized (this) {
       commandWorker.start();
       resetCorePlaybackStateLocked();
@@ -308,6 +318,7 @@ public class PlayerGUI implements PlayerListener {
   }
 
   public void stop() {
+    clearPreparedBackground(true);
     synchronized (this) {
       destroyed = false;
       playbackRequested = false;
@@ -660,7 +671,16 @@ public class PlayerGUI implements PlayerListener {
     }
   }
 
+  void onPreparedTrackReady(final String name) {
+    parent.onPreparedTrackReady(name);
+  }
+
+  void onPreparedTrackError(Track track) {
+    parent.onPreparedTrackError(track);
+  }
+
   public void cleanup() {
+    clearPreparedBackground(true);
     synchronized (this) {
       destroyed = true;
       resetCorePlaybackStateLocked();
@@ -690,6 +710,258 @@ public class PlayerGUI implements PlayerListener {
 
   public synchronized boolean hasPlayer() {
     return player != null;
+  }
+
+  public boolean isBackgroundLoadingEnabled() {
+    return settingsManager.isBackgroundLoadingEnabled();
+  }
+
+  public synchronized boolean isPreparingBackground() {
+    return preparingBackground;
+  }
+
+  public synchronized String getPreparingBackgroundName() {
+    return preparingBackgroundName;
+  }
+
+  public synchronized boolean hasPreparedTrack() {
+    return preparedReady && preparedTrack != null && preparedPlayback != null;
+  }
+
+  public synchronized Track getPreparedTrack() {
+    return preparedReady ? preparedTrack : null;
+  }
+
+  public synchronized boolean hasPreparedReady() {
+    return preparedReady && preparedTrack != null && preparedPlayback != null;
+  }
+
+  public void clearPreparedBackground(boolean closePlayback) {
+    PendingPlayback toClose = null;
+    Thread t;
+    synchronized (this) {
+      t = prepareThread;
+      prepareThread = null;
+      prepareSessionId++;
+      preparingBackground = false;
+      preparingBackgroundName = null;
+      preparedReady = false;
+      preparedTrack = null;
+      if (closePlayback) {
+        toClose = preparedPlayback;
+      }
+      preparedPlayback = null;
+    }
+    if (t != null && t != Thread.currentThread()) {
+      t.interrupt();
+    }
+    if (toClose != null) {
+      mediaResolver.closePendingPlayback(toClose);
+    }
+  }
+
+  public boolean prepareInBackground(final Track track) {
+    if (track == null) {
+      return false;
+    }
+    String url = track.getUrl();
+    String local = midplay.store.DownloadManager.getInstance().getDownloadedFilePath(track);
+    boolean remote = local == null && url != null && (url.startsWith("http://") || url.startsWith("https://"));
+    if (!remote) {
+      return false;
+    }
+    final int sessionId;
+    synchronized (this) {
+      if (destroyed) {
+        return false;
+      }
+      clearPreparedBackgroundLocked(true);
+      prepareSessionId++;
+      sessionId = prepareSessionId;
+      preparingBackground = true;
+      preparingBackgroundName = track.getName();
+      preparedTrack = track;
+    }
+    parent.updateDisplayAsync();
+    Thread t = new Thread(new Runnable() {
+      public void run() {
+        prepareBackgroundSession(track, sessionId);
+      }
+    });
+    synchronized (this) {
+      if (sessionId != prepareSessionId) {
+        return false;
+      }
+      prepareThread = t;
+    }
+    t.start();
+    return true;
+  }
+
+  private synchronized void clearPreparedBackgroundLocked(boolean closePlayback) {
+    Thread t = prepareThread;
+    prepareThread = null;
+    preparingBackground = false;
+    preparingBackgroundName = null;
+    preparedReady = false;
+    preparedTrack = null;
+    if (closePlayback && preparedPlayback != null) {
+      final PendingPlayback toClose = preparedPlayback;
+      preparedPlayback = null;
+      // close outside lock best-effort via thread
+      Thread closer = new Thread(new Runnable() {
+        public void run() {
+          mediaResolver.closePendingPlayback(toClose);
+        }
+      });
+      closer.start();
+    } else if (closePlayback) {
+      preparedPlayback = null;
+    }
+    if (t != null && t != Thread.currentThread()) {
+      t.interrupt();
+    }
+  }
+
+  private void prepareBackgroundSession(Track track, int sessionId) {
+    PendingPlayback pending = null;
+    boolean ok = false;
+    try {
+      if (!isPrepareSessionActive(sessionId)) {
+        return;
+      }
+      PlaybackMethod method = getNextPlayerHttpMethodForBackground();
+      pending = mediaResolver.createPendingPlayback(track, sessionId, method);
+      if (pending == null || pending.pendingPlayer == null || !isPrepareSessionActive(sessionId)) {
+        return;
+      }
+      mediaResolver.preparePendingPlayer(pending.pendingPlayer, sessionId);
+      if (!isPrepareSessionActive(sessionId)) {
+        return;
+      }
+      synchronized (this) {
+        if (!isPrepareSessionActive(sessionId)) {
+          return;
+        }
+        preparedPlayback = pending;
+        preparedReady = true;
+        preparingBackground = false;
+        pending = null;
+        ok = true;
+      }
+      final String name = track.getName() == null ? "" : track.getName();
+      parent.onPreparedTrackReady(name);
+    } catch (Exception e) {
+      if (isPrepareSessionActive(sessionId)) {
+        synchronized (this) {
+          if (sessionId == prepareSessionId) {
+            preparingBackground = false;
+            preparedReady = false;
+            preparedPlayback = null;
+          }
+        }
+        parent.onPreparedTrackError(track);
+      }
+    } finally {
+      if (pending != null && !ok) {
+        mediaResolver.closePendingPlayback(pending);
+      }
+      synchronized (this) {
+        if (sessionId == prepareSessionId) {
+          prepareThread = null;
+          if (!preparedReady) {
+            preparingBackground = false;
+          }
+        }
+      }
+      parent.updateDisplayAsync();
+    }
+  }
+
+  private synchronized boolean isPrepareSessionActive(int sessionId) {
+    return !destroyed && sessionId == prepareSessionId;
+  }
+
+  private PlaybackMethod getNextPlayerHttpMethodForBackground() {
+    String pref = settingsManager.getCurrentPlayerMethod();
+    return PlaybackMethod.fromCode(pref);
+  }
+
+  public void playPreparedTrack() {
+    Track track;
+    PendingPlayback pending;
+    synchronized (this) {
+      if (!preparedReady || preparedTrack == null || preparedPlayback == null) {
+        return;
+      }
+      track = preparedTrack;
+      pending = preparedPlayback;
+      preparedTrack = null;
+      preparedPlayback = null;
+      preparedReady = false;
+      preparingBackground = false;
+      preparingBackgroundName = null;
+      prepareSessionId++;
+    }
+
+    // Insert or locate track in queue and play it.
+    int index = ensureTrackInQueue(track);
+    boolean trackChanged = false;
+    int sessionId;
+    synchronized (this) {
+      resetCorePlaybackStateLocked();
+      currentTrackIndex = index;
+      applyPersistedAbLoopLocked();
+      loading = true;
+      playbackSessionId++;
+      sessionId = playbackSessionId;
+      sessionUsedInputStream = pending.usedInputStream;
+      sessionStarted = false;
+      sessionMethodSessionId = sessionId;
+      startWatchdogSessionId = -1;
+      playbackRequested = true;
+      trackChanged = true;
+    }
+    if (!trackChanged) {
+      mediaResolver.closePendingPlayback(pending);
+      return;
+    }
+    resetDisplay();
+    setStatusByKey(Configuration.PLAYER_STATUS_LOADING);
+    parent.setupDisplay();
+    try {
+      attachPendingPlayback(pending, sessionId);
+      startPlayback();
+    } catch (Exception e) {
+      handleLoadFailure(e, "prepared play error", sessionId);
+    } finally {
+      finishLoadSession(sessionId);
+    }
+  }
+
+  private synchronized int ensureTrackInQueue(Track track) {
+    if (trackList == null) {
+      trackList = new Tracks();
+    }
+    Track[] current = trackList.getTracks();
+    if (current == null) {
+      current = new Track[0];
+    }
+    for (int i = 0; i < current.length; i++) {
+      if (current[i] != null && current[i].isSame(track)) {
+        return i;
+      }
+    }
+    Track[] merged = new Track[current.length + 1];
+    if (current.length > 0) {
+      System.arraycopy(current, 0, merged, 0, current.length);
+    }
+    merged[current.length] = track;
+    trackList.setTracks(merged);
+    if (isShuffleEnabled) {
+      shuffle.append(merged.length);
+    }
+    return merged.length - 1;
   }
 
   public synchronized Track getCurrentTrack() {
@@ -1209,6 +1481,7 @@ public class PlayerGUI implements PlayerListener {
   }
 
   private void changeTrack(boolean forward, boolean queueIfLoading) {
+    clearPreparedBackground(true);
     boolean trackChanged = false;
 
     synchronized (this) {
@@ -1328,6 +1601,8 @@ public class PlayerGUI implements PlayerListener {
 
       if (shouldRepeatCurrent) {
         restartCurrentTrack();
+      } else if (hasPreparedReady() && settingsManager.isBackgroundLoadingEnabled()) {
+        playPreparedTrack();
       } else if (shouldGoNext) {
         changeTrack(true, false);
       } else {
@@ -1619,6 +1894,11 @@ public class PlayerGUI implements PlayerListener {
     pendingPlayerMethodOverride = null;
   }
 
+  /** Clears prepared background playback when it is no longer relevant. */
+  private void clearPreparedIfStale() {
+    clearPreparedBackground(true);
+  }
+
   private void resetMediaCacheLocked() {
     cachedMediaTimeMicros = 0L;
     lastKnownMediaTimeMicros = 0L;
@@ -1696,7 +1976,11 @@ public class PlayerGUI implements PlayerListener {
   }
 
   synchronized boolean isSessionActive(int sessionId) {
-    return isSessionActiveLocked(sessionId);
+    return isSessionActiveLocked(sessionId) || isBackgroundPrepareSession(sessionId);
+  }
+
+  public synchronized boolean isBackgroundPrepareSession(int sessionId) {
+    return !destroyed && sessionId > 0 && sessionId == prepareSessionId;
   }
 
   private synchronized boolean isCurrentPlayer(Player candidate) {

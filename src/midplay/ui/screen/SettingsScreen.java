@@ -44,6 +44,7 @@ public final class SettingsScreen extends BaseForm {
   private int abLoopFeatureIndex;
   private int anonymousModeIndex;
   private int proxyHttpsLinksIndex;
+  private int backgroundLoadingIndex;
 
   private String currentLanguage;
   private String currentThemeMode;
@@ -60,6 +61,7 @@ public final class SettingsScreen extends BaseForm {
   private int currentAbLoopFeature;
   private int currentAnonymousMode;
   private int currentProxyHttpsLinks;
+  private int currentBackgroundLoading;
   private String currentPlayerMethod;
   private String currentDownloadPath;
   private int currentColorIndex;
@@ -138,6 +140,10 @@ public final class SettingsScreen extends BaseForm {
         != togglesGroup.isSelected(proxyHttpsLinksIndex)) {
       return true;
     }
+    if ((currentBackgroundLoading == Configuration.BACKGROUND_LOADING_ON)
+        != togglesGroup.isSelected(backgroundLoadingIndex)) {
+      return true;
+    }
     if ((currentAutoUpdate == Configuration.AUTO_UPDATE_ENABLED)
         != togglesGroup.isSelected(autoUpdateIndex)) {
       return true;
@@ -210,6 +216,8 @@ public final class SettingsScreen extends BaseForm {
     anonymousModeIndex = togglesGroup.append(Lang.tr("settings.anonymous_mode"), null);
     proxyHttpsLinksIndex =
         togglesGroup.append(Lang.tr("settings.proxy_https_links"), null);
+    backgroundLoadingIndex =
+        togglesGroup.append(Lang.tr("settings.background_loading"), null);
     if (Utils.isBlackberry) {
       blackberryWifiIndex = togglesGroup.append(Lang.tr("settings.use_wifi"), null);
     }
@@ -274,6 +282,9 @@ public final class SettingsScreen extends BaseForm {
     currentAbLoopFeature = settingsManager.getCurrentAbLoopFeature();
     currentAnonymousMode = settingsManager.getCurrentAnonymousMode();
     currentProxyHttpsLinks = settingsManager.getCurrentProxyHttpsLinks();
+    currentBackgroundLoading = settingsManager.isBackgroundLoadingEnabled()
+        ? Configuration.BACKGROUND_LOADING_ON
+        : Configuration.BACKGROUND_LOADING_OFF;
     currentPlayerMethod = settingsManager.getCurrentPlayerMethod();
     currentDownloadPath = settingsManager.getCurrentDownloadPath();
     currentColorIndex = settingsManager.getSavedColorIndex();
@@ -308,6 +319,9 @@ public final class SettingsScreen extends BaseForm {
     togglesGroup.setSelectedIndex(
         proxyHttpsLinksIndex,
         currentProxyHttpsLinks == Configuration.PROXY_HTTPS_LINKS_ON);
+    togglesGroup.setSelectedIndex(
+        backgroundLoadingIndex,
+        currentBackgroundLoading == Configuration.BACKGROUND_LOADING_ON);
     if (blackberryWifiIndex >= 0) {
       togglesGroup.setSelectedIndex(
           blackberryWifiIndex, currentBlackberryWifi == Configuration.BLACKBERRY_WIFI_ON);
@@ -374,6 +388,10 @@ public final class SettingsScreen extends BaseForm {
           togglesGroup.isSelected(proxyHttpsLinksIndex)
               ? Configuration.PROXY_HTTPS_LINKS_ON
               : Configuration.PROXY_HTTPS_LINKS_OFF;
+      int selectedBackgroundLoading =
+          togglesGroup.isSelected(backgroundLoadingIndex)
+              ? Configuration.BACKGROUND_LOADING_ON
+              : Configuration.BACKGROUND_LOADING_OFF;
       int selectedBlackberryWifi =
           blackberryWifiIndex >= 0 && togglesGroup.isSelected(blackberryWifiIndex)
               ? Configuration.BLACKBERRY_WIFI_ON
@@ -435,6 +453,10 @@ public final class SettingsScreen extends BaseForm {
       if (currentProxyHttpsLinks != selectedProxyHttpsLinks) {
         hasChanges = true;
         settingsManager.saveProxyHttpsLinks(selectedProxyHttpsLinks);
+      }
+      if (currentBackgroundLoading != selectedBackgroundLoading) {
+        hasChanges = true;
+        settingsManager.saveBackgroundLoading(selectedBackgroundLoading);
       }
       if (currentBlackberryWifi != selectedBlackberryWifi) {
         hasChanges = true;

@@ -222,7 +222,12 @@
       "ok": "Track saved to downloads",
       "failed": "Failed to save to downloads",
       "not_cached": "Current track is not cached yet"
-    }
+    },
+    "prepare_background": "Prepare in background",
+    "preparing_background": "Preparing in background...",
+    "prepared_ready": "Ready to play: {0}",
+    "play_prepared": "Play prepared",
+    "play_now": "Play now"
   },
   "details": {
     "title": "Details",
@@ -395,7 +400,8 @@
     "wattpad_page_chars": "Characters per page",
     "wattpad_language": "Search language",
     "wattpad_path": "Wattpad folder",
-    "ab_loop": "Enable A/B loop feature"
+    "ab_loop": "Enable A/B loop feature",
+    "background_loading": "Background loading"
   },
   "status": {
     "error": "An error occurred",

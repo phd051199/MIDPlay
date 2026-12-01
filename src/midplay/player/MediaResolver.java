@@ -46,7 +46,7 @@ public class MediaResolver implements MediaHttpClient.ResolveContext {
   }
 
   public boolean isSessionActive(int sessionId) {
-    return gui.isSessionActive(sessionId);
+    return gui.isSessionActive(sessionId) || gui.isBackgroundPrepareSession(sessionId);
   }
 
   public void onResolveProgress(int progress, String status, int sessionId) {
@@ -188,20 +188,20 @@ public class MediaResolver implements MediaHttpClient.ResolveContext {
   }
 
   void preparePendingPlayer(Player pendingPlayer, int sessionId) throws MediaException {
-    if (pendingPlayer == null || !gui.isSessionActive(sessionId)) {
+    if (pendingPlayer == null || !isSessionActive(sessionId)) {
       return;
     }
 
     pendingPlayer.addPlayerListener(gui);
     pendingPlayer.realize();
 
-    if (!gui.isSessionActive(sessionId)) {
+    if (!isSessionActive(sessionId)) {
       return;
     }
 
     pendingPlayer.prefetch();
 
-    if (!gui.isSessionActive(sessionId)) {
+    if (!isSessionActive(sessionId)) {
       return;
     }
 

@@ -222,7 +222,12 @@
       "ok": "Música salva nos downloads",
       "failed": "Falha ao salvar nos downloads",
       "not_cached": "A música atual ainda não está no cache"
-    }
+    },
+    "prepare_background": "Preparar em segundo plano",
+    "preparing_background": "Preparando em segundo plano...",
+    "prepared_ready": "Pronto para reproduzir: {0}",
+    "play_prepared": "Reproduzir preparado",
+    "play_now": "Tocar agora"
   },
   "details": {
     "title": "Detalhes",
@@ -395,7 +400,8 @@
     "wattpad_page_chars": "Caracteres por página",
     "wattpad_language": "Idioma das buscas",
     "wattpad_path": "Pasta do Wattpad",
-    "ab_loop": "Habilitar recurso de repetição A/B"
+    "ab_loop": "Habilitar recurso de repetição A/B",
+    "background_loading": "Carregamento em segundo plano"
   },
   "status": {
     "error": "Ocorreu um erro",

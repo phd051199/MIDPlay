@@ -137,7 +137,12 @@
       "shuffle_off": "ערבוב רשימת ההשמעה כובה"
     },
     "stop": "עצור",
-    "volume": "עוצמת שמע"
+    "volume": "עוצמת שמע",
+    "prepare_background": "הכן ברקע",
+    "preparing_background": "מכין ברקע...",
+    "prepared_ready": "מוכן להשמעה: {0}",
+    "play_prepared": "נגן מוכן",
+    "play_now": "נגן עכשיו"
   },
   "details": {
     "title": "פרטים",
@@ -308,7 +313,8 @@
     "wattpad_mature": "הצג סיפורים למבוגרים (Wattpad)",
     "wattpad_page_chars": "תווים בעמוד",
     "wattpad_language": "שפת החיפוש",
-    "wattpad_path": "תיקיית Wattpad"
+    "wattpad_path": "תיקיית Wattpad",
+    "background_loading": "טעינה ברקע"
   },
   "status": {
     "error": "התרחשה שגיאה",

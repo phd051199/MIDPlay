@@ -53,6 +53,7 @@ public class SettingsManager {
   private static int currentAbLoopFeature;
   private static int currentAnonymousMode;
   private static int currentProxyHttpsLinks;
+  private static int currentBackgroundLoading;
 
   public static SettingsManager getInstance() {
     if (instance == null) {
@@ -194,6 +195,8 @@ public class SettingsManager {
         settings.getInt("anonymousMode", Configuration.ANONYMOUS_MODE_OFF);
     currentProxyHttpsLinks =
         settings.getInt("proxyHttpsLinks", Configuration.PROXY_HTTPS_LINKS_OFF);
+    currentBackgroundLoading =
+        settings.getInt("backgroundLoading", Configuration.BACKGROUND_LOADING_OFF);
     // Older builds kept a toggle for the now-removed stats screen. Drop it from
     // the stored document so the settings panel and storage no longer expose it.
     if (settings.has("statsThumbnails")) {
@@ -255,6 +258,7 @@ public class SettingsManager {
     settings.put("abLoopFeature", Configuration.AB_LOOP_FEATURE_ON);
     settings.put("anonymousMode", Configuration.ANONYMOUS_MODE_OFF);
     settings.put("proxyHttpsLinks", Configuration.PROXY_HTTPS_LINKS_OFF);
+    settings.put("backgroundLoading", Configuration.BACKGROUND_LOADING_OFF);
     settings.put("vaultPasswordHash", "");
     return settings;
   }
@@ -757,6 +761,15 @@ public class SettingsManager {
   public void saveProxyHttpsLinks(int enabled) throws RecordStoreException {
     saveSetting("proxyHttpsLinks", enabled);
     currentProxyHttpsLinks = enabled;
+  }
+
+  public void saveBackgroundLoading(int enabled) throws RecordStoreException {
+    saveSetting("backgroundLoading", enabled);
+    currentBackgroundLoading = enabled;
+  }
+
+  public boolean isBackgroundLoadingEnabled() {
+    return currentBackgroundLoading == Configuration.BACKGROUND_LOADING_ON;
   }
 
   public void saveImageProxy(String imageProxy) throws RecordStoreException {

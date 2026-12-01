@@ -137,7 +137,12 @@
       "shuffle_off": "Oynatma listesi karıştırma kapalı"
     },
     "stop": "Durdur",
-    "volume": "Ses"
+    "volume": "Ses",
+    "prepare_background": "Arka planda hazırla",
+    "preparing_background": "Arka planda hazırlanıyor...",
+    "prepared_ready": "Çalmaya hazır: {0}",
+    "play_prepared": "Hazırı çal",
+    "play_now": "Şimdi çal"
   },
   "details": {
     "title": "Detaylar",
@@ -308,7 +313,8 @@
     "wattpad_mature": "Yetişkin hikâyelerini göster (Wattpad)",
     "wattpad_page_chars": "Sayfa başına karakter",
     "wattpad_language": "Arama dili",
-    "wattpad_path": "Wattpad klasörü"
+    "wattpad_path": "Wattpad klasörü",
+    "background_loading": "Arka planda yükleme"
   },
   "status": {
     "error": "Bir hata oluştu",

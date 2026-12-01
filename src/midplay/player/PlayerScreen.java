@@ -276,6 +276,7 @@ public final class PlayerScreen extends Canvas
   }
 
   public void updateDisplay() {
+    updatePreparedCommand();
     repaint();
     serviceRepaints();
   }
@@ -533,6 +534,8 @@ public final class PlayerScreen extends Canvas
       handleBackCommand();
     } else if (c == Commands.playerNext()) {
       next();
+    } else if (c == Commands.playerPlayPrepared()) {
+      playPrepared();
     } else if (c == Commands.playerPrevious()) {
       previous();
     } else if (c == Commands.playerPlay()) {
@@ -781,7 +784,51 @@ public final class PlayerScreen extends Canvas
   }
 
   private void next() {
-    getPlayerGUI().next();
+    PlayerGUI gui = getPlayerGUI();
+    if (gui.hasPreparedReady()) {
+      gui.playPreparedTrack();
+    } else {
+      gui.next();
+    }
+  }
+
+  private void playPrepared() {
+    PlayerGUI gui = getPlayerGUI();
+    if (gui.hasPreparedReady()) {
+      gui.playPreparedTrack();
+    }
+  }
+
+  void onPreparedTrackReady(final String name) {
+    updateDisplayAsync();
+    navigator.callSerially(new Runnable() {
+      public void run() {
+        updatePreparedCommand();
+        if (getPlayerGUI().isBackgroundLoadingEnabled()) {
+          String msg = Lang.tr("player.prepared_ready", name == null ? "" : name);
+          navigator.showAlert(msg, AlertType.CONFIRMATION);
+        }
+      }
+    });
+  }
+
+  void onPreparedTrackError(midplay.model.Track track) {
+    updateDisplayAsync();
+    navigator.callSerially(new Runnable() {
+      public void run() {
+        updatePreparedCommand();
+      }
+    });
+  }
+
+  private void updatePreparedCommand() {
+    try {
+      removeCommand(Commands.playerPlayPrepared());
+    } catch (Exception e) {
+    }
+    if (getPlayerGUI().hasPreparedReady()) {
+      addCommand(Commands.playerPlayPrepared());
+    }
   }
 
   private void previous() {
