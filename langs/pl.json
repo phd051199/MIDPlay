@@ -920,6 +920,9 @@
     "clear_all": "Wyczyść ulubione",
     "clear_confirm": "Wyczyścić wszystkie ulubione YouTube?",
     "open": "Otwórz",
-    "remove": "Usuń"
+    "remove": "Usuń",
+    "settings_title": "Ustawienia YouTube",
+    "region": "Kraj wyszukiwania",
+    "region_auto": "Automatycznie (domyślne ustawienie witryny)"
   }
 }

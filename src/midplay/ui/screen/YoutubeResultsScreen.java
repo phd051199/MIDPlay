@@ -27,6 +27,8 @@ public final class YoutubeResultsScreen extends BaseList {
   private static final int MAX_THUMBNAILS = 20;
 
   private final String query;
+  private final boolean api;
+  private int page;
   private final Vector items = new Vector();
   private final Hashtable ids = new Hashtable();
   private final Hashtable thumbCache = new Hashtable();
@@ -47,8 +49,12 @@ public final class YoutubeResultsScreen extends BaseList {
       String title,
       Vector found,
       String nextPageUrl,
-      String currentPageUrl) {
+      String currentPageUrl,
+      boolean api,
+      int page) {
     super(title, navigator);
+    this.api = api;
+    this.page = page;
     this.query = query == null ? "" : query;
     this.nextPageUrl = nextPageUrl == null ? "" : nextPageUrl;
     this.hasMore = this.nextPageUrl.length() > 0;
@@ -87,7 +93,49 @@ public final class YoutubeResultsScreen extends BaseList {
       navigator.showAlert(Lang.tr("search.error.empty_keyword"), AlertType.ERROR);
       return;
     }
-    final String url = YoutubeApi.searchUrl(term);
+    navigator.showLoadingAlert(Lang.tr("youtube.loading"));
+    MIDPlay.startOperation(
+        new HttpTextOperation(
+            YoutubeApi.searchUrl(term),
+            new HttpTextOperation.Listener() {
+              public void onText(final String response) {
+                navigator.callSerially(
+                    new Runnable() {
+                      public void run() {
+                        Vector found = YoutubeApi.parseVideos(response);
+                        if (found.size() == 0) {
+                          openHtml(navigator, term);
+                          return;
+                        }
+                        YoutubeSearchHistoryManager.getInstance().record(term);
+                        navigator.forward(
+                            new YoutubeResultsScreen(
+                                navigator,
+                                term,
+                                Lang.tr("youtube.results", term),
+                                found,
+                                YoutubeApi.searchUrl(term, 2),
+                                YoutubeApi.searchUrl(term),
+                                true,
+                                2));
+                      }
+                    });
+              }
+
+              public void onError(final Exception e) {
+                navigator.callSerially(
+                    new Runnable() {
+                      public void run() {
+                        openHtml(navigator, term);
+                      }
+                    });
+              }
+            }));
+  }
+
+  /** HTML fallback used when the JSON search endpoint cannot be reached. */
+  private static void openHtml(final Navigator navigator, final String term) {
+    final String url = YoutubeApi.searchHtmlUrl(term);
     navigator.showLoadingAlert(Lang.tr("youtube.loading"));
     MIDPlay.startOperation(
         new HttpTextOperation(
@@ -110,7 +158,9 @@ public final class YoutubeResultsScreen extends BaseList {
                                 Lang.tr("youtube.results", term),
                                 found,
                                 YoutubeApi.parseNextPageUrl(response),
-                                url));
+                                url,
+                                false,
+                                1));
                       }
                     });
               }
@@ -232,7 +282,6 @@ public final class YoutubeResultsScreen extends BaseList {
 
   private void appendMore(String response, String requestedUrl) {
     Vector more = YoutubeApi.parseVideos(response);
-    String newNext = YoutubeApi.parseNextPageUrl(response);
     int added = 0;
     for (int i = 0; i < more.size(); i++) {
       String[] item = (String[]) more.elementAt(i);
@@ -244,12 +293,27 @@ public final class YoutubeResultsScreen extends BaseList {
       items.addElement(item);
       added++;
     }
-    boolean end =
-        newNext.length() == 0
-            || added == 0
-            || newNext.equals(requestedUrl)
-            || seenUrls.containsKey(newNext);
-    nextPageUrl = end ? "" : newNext;
+    boolean end;
+    if (api) {
+      // The JSON endpoint pages through the page parameter; a page with only repeated videos
+      // marks the end of the list.
+      end = added == 0;
+      if (end) {
+        nextPageUrl = "";
+      } else {
+        nextPageUrl = YoutubeApi.searchUrl(query, page);
+        page++;
+        seenUrls.put(nextPageUrl, nextPageUrl);
+      }
+    } else {
+      String newNext = YoutubeApi.parseNextPageUrl(response);
+      end =
+          newNext.length() == 0
+              || added == 0
+              || newNext.equals(requestedUrl)
+              || seenUrls.containsKey(newNext);
+      nextPageUrl = end ? "" : newNext;
+    }
     if (end) {
       hasMore = false;
       removeCommand(moreCommand);

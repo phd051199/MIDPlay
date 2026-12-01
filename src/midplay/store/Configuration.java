@@ -56,6 +56,51 @@ public class Configuration {
   /** S60Tube renders YouTube search and opens audio/video streams over plain HTTP. */
   public static final String DEFAULT_YOUTUBE_URL = "http://s60tube.io.vn";
 
+  /**
+   * Country used by the S60Tube search API. Empty means the site default; otherwise it is an ISO
+   * 3166-1 alpha-2 code such as {@code BR}. The public HTML search ignores this, so MIDPlay reads
+   * the JSON search endpoint instead.
+   */
+  public static final String DEFAULT_YOUTUBE_REGION = "";
+
+  /** Countries offered in the YouTube settings, paired with {@link #YOUTUBE_REGION_NAMES}. */
+  public static final String[] YOUTUBE_REGION_CODES = {
+    "",
+    "BR",
+    "US",
+    "PT",
+    "GB",
+    "ES",
+    "MX",
+    "AR",
+    "DE",
+    "FR",
+    "IT",
+    "CA",
+    "AU",
+    "IN",
+    "JP"
+  };
+
+  /** Display names for {@link #YOUTUBE_REGION_CODES}; index 0 is replaced by a translated label. */
+  public static final String[] YOUTUBE_REGION_NAMES = {
+    "",
+    "Brasil",
+    "United States",
+    "Portugal",
+    "United Kingdom",
+    "España",
+    "México",
+    "Argentina",
+    "Deutschland",
+    "France",
+    "Italia",
+    "Canada",
+    "Australia",
+    "India",
+    "Japan"
+  };
+
   public static final String DEFAULT_HTTP_PROXY = "http://opentty.fun/proxy.php";
 
   public static final String DEFAULT_PINTEREST_API_URL = "http://opentty.fun/pinterest.php";

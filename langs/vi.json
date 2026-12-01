@@ -920,6 +920,9 @@
     "clear_all": "Xóa tất cả yêu thích",
     "clear_confirm": "Xóa tất cả video yêu thích YouTube?",
     "open": "Mở",
-    "remove": "Xóa"
+    "remove": "Xóa",
+    "settings_title": "Cài đặt YouTube",
+    "region": "Quốc gia tìm kiếm",
+    "region_auto": "Tự động (mặc định của trang)"
   }
 }

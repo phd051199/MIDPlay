@@ -980,6 +980,9 @@
     "clear_all": "Clear favorites",
     "clear_confirm": "Clear all YouTube favorites?",
     "open": "Open",
-    "remove": "Remove"
+    "remove": "Remove",
+    "settings_title": "YouTube settings",
+    "region": "Search country",
+    "region_auto": "Automatic (site default)"
   }
 }

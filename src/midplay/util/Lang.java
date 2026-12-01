@@ -94,7 +94,8 @@ public class Lang {
     "loop.error.mark", "loop.error.not_ready", "loop.error.format", "loop.error.span", "teleprompter.edit", "teleprompter.save", "teleprompter.clear", "teleprompter.empty", "teleprompter.edit_title", "teleprompter.open",
     "youtube.title", "youtube.search_field", "youtube.loading", "youtube.empty", "youtube.results", "youtube.more", "youtube.end", "youtube.channel", "youtube.duration", "youtube.stats",
     "youtube.link", "youtube.play", "youtube.download", "youtube.save", "youtube.remove_saved", "youtube.saved", "youtube.already_saved", "youtube.removed_saved", "youtube.save_error", "youtube.share",
-    "youtube.open_browser", "youtube.browser_error", "youtube.favorites", "youtube.favorites_empty", "youtube.clear_all", "youtube.clear_confirm", "youtube.open", "youtube.remove"
+    "youtube.open_browser", "youtube.browser_error", "youtube.favorites", "youtube.favorites_empty", "youtube.clear_all", "youtube.clear_confirm", "youtube.open", "youtube.remove", "youtube.settings_title", "youtube.region",
+    "youtube.region_auto"
   };
 
   private static class EN {
@@ -268,7 +269,8 @@ public class Lang {
       "Link", "Play audio", "Download MP3", "Add to favorites", "Remove from favorites",
       "Added to favorites", "Already in favorites", "Removed from favorites", "Failed to save favorite", "Share",
       "Open in browser", "Could not open the browser", "YouTube favorites", "No favorite videos yet", "Clear favorites",
-      "Clear all YouTube favorites?", "Open", "Remove"
+      "Clear all YouTube favorites?", "Open", "Remove", "YouTube settings", "Search country",
+      "Automatic (site default)"
     };
   }
 
@@ -443,7 +445,8 @@ public class Lang {
       "קישור", "הפעל שמע", "הורד MP3", "הוסף למועדפים", "הסר מהמועדפים",
       "נוסף למועדפים", "כבר במועדפים", "הוסר מהמועדפים", "שמירת המועדף נכשלה", "שתף",
       "פתח בדפדפן", "לא ניתן לפתוח את הדפדפן", "מועדפי יוטיוב", "אין עדיין סרטונים מועדפים", "נקה מועדפים",
-      "לנקות את כל מועדפי יוטיוב?", "פתח", "הסר"
+      "לנקות את כל מועדפי יוטיוב?", "פתח", "הסר", "הגדרות YouTube", "מדינת החיפוש",
+      "אוטומטי (ברירת מחדל של האתר)"
     };
   }
 
@@ -618,7 +621,8 @@ public class Lang {
       "Link", "Odtwórz audio", "Pobierz MP3", "Dodaj do ulubionych", "Usuń z ulubionych",
       "Dodano do ulubionych", "Już w ulubionych", "Usunięto z ulubionych", "Nie udało się zapisać ulubionego", "Udostępnij",
       "Otwórz w przeglądarce", "Nie można otworzyć przeglądarki", "Ulubione YouTube", "Brak ulubionych filmów", "Wyczyść ulubione",
-      "Wyczyścić wszystkie ulubione YouTube?", "Otwórz", "Usuń"
+      "Wyczyścić wszystkie ulubione YouTube?", "Otwórz", "Usuń", "Ustawienia YouTube", "Kraj wyszukiwania",
+      "Automatycznie (domyślne ustawienie witryny)"
     };
   }
 
@@ -793,7 +797,8 @@ public class Lang {
       "Link", "Reproduzir áudio", "Baixar MP3", "Adicionar aos favoritos", "Remover dos favoritos",
       "Adicionado aos favoritos", "Já está nos favoritos", "Removido dos favoritos", "Falha ao salvar favorito", "Compartilhar",
       "Abrir no navegador", "Não foi possível abrir o navegador", "Favoritos do YouTube", "Nenhum vídeo favorito ainda", "Limpar favoritos",
-      "Limpar todos os favoritos do YouTube?", "Abrir", "Remover"
+      "Limpar todos os favoritos do YouTube?", "Abrir", "Remover", "Configurações do YouTube", "País da busca",
+      "Automático (padrão do site)"
     };
   }
 
@@ -968,7 +973,8 @@ public class Lang {
       "Bağlantı", "Sesi çal", "MP3 indir", "Favorilere ekle", "Favorilerden çıkar",
       "Favorilere eklendi", "Zaten favorilerde", "Favorilerden çıkarıldı", "Favori kaydedilemedi", "Paylaş",
       "Tarayıcıda aç", "Tarayıcı açılamadı", "YouTube favorileri", "Henüz favori video yok", "Favorileri temizle",
-      "Tüm YouTube favorileri temizlensin mi?", "Aç", "Kaldır"
+      "Tüm YouTube favorileri temizlensin mi?", "Aç", "Kaldır", "YouTube ayarları", "Arama ülkesi",
+      "Otomatik (site varsayılanı)"
     };
   }
 
@@ -1143,7 +1149,8 @@ public class Lang {
       "Liên kết", "Phát âm thanh", "Tải MP3", "Thêm vào yêu thích", "Xóa khỏi yêu thích",
       "Đã thêm vào yêu thích", "Đã có trong yêu thích", "Đã xóa khỏi yêu thích", "Không lưu được yêu thích", "Chia sẻ",
       "Mở trong trình duyệt", "Không mở được trình duyệt", "Video yêu thích YouTube", "Chưa có video yêu thích", "Xóa tất cả yêu thích",
-      "Xóa tất cả video yêu thích YouTube?", "Mở", "Xóa"
+      "Xóa tất cả video yêu thích YouTube?", "Mở", "Xóa", "Cài đặt YouTube", "Quốc gia tìm kiếm",
+      "Tự động (mặc định của trang)"
     };
   }
 

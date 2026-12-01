@@ -920,6 +920,9 @@
     "clear_all": "Favorileri temizle",
     "clear_confirm": "Tüm YouTube favorileri temizlensin mi?",
     "open": "Aç",
-    "remove": "Kaldır"
+    "remove": "Kaldır",
+    "settings_title": "YouTube ayarları",
+    "region": "Arama ülkesi",
+    "region_auto": "Otomatik (site varsayılanı)"
   }
 }

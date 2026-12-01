@@ -920,6 +920,9 @@
     "clear_all": "נקה מועדפים",
     "clear_confirm": "לנקות את כל מועדפי יוטיוב?",
     "open": "פתח",
-    "remove": "הסר"
+    "remove": "הסר",
+    "settings_title": "הגדרות YouTube",
+    "region": "מדינת החיפוש",
+    "region_auto": "אוטומטי (ברירת מחדל של האתר)"
   }
 }

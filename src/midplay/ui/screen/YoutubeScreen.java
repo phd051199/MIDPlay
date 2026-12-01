@@ -23,6 +23,7 @@ public final class YoutubeScreen extends BaseForm {
   private final TextField queryField;
   private final ChoiceGroup history;
   private final Command favoritesCommand;
+  private final Command settingsCommand;
   private final Command useHistory;
   private final Command clearHistory;
 
@@ -38,10 +39,12 @@ public final class YoutubeScreen extends BaseForm {
             null);
     append(history);
     favoritesCommand = new Command(Lang.tr("youtube.favorites"), Command.SCREEN, 4);
+    settingsCommand = new Command(Lang.tr("youtube.settings_title"), Command.SCREEN, 5);
     useHistory = new Command(Lang.tr("open_uri.use"), Command.SCREEN, 6);
     clearHistory = new Command(Lang.tr("open_uri.clear"), Command.SCREEN, 7);
     addCommand(Commands.ok());
     addCommand(favoritesCommand);
+    addCommand(settingsCommand);
     addCommand(useHistory);
     addCommand(clearHistory);
     addCommand(Commands.playerNowPlaying());
@@ -58,6 +61,8 @@ public final class YoutubeScreen extends BaseForm {
       search();
     } else if (c == favoritesCommand) {
       navigator.forward(new YoutubeFavoritesScreen(navigator));
+    } else if (c == settingsCommand) {
+      navigator.forward(new YoutubeSettingsScreen(navigator));
     } else if (c == useHistory) {
       useSelectedHistory();
     } else if (c == clearHistory) {

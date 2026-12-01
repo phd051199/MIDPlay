@@ -980,6 +980,9 @@
     "clear_all": "Limpar favoritos",
     "clear_confirm": "Limpar todos os favoritos do YouTube?",
     "open": "Abrir",
-    "remove": "Remover"
+    "remove": "Remover",
+    "settings_title": "Configurações do YouTube",
+    "region": "País da busca",
+    "region_auto": "Automático (padrão do site)"
   }
 }

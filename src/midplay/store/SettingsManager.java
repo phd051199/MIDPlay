@@ -48,6 +48,7 @@ public class SettingsManager {
   private static int currentRedditPostsPerPage;
   private static String currentRedditPath;
   private static int currentRedditAutoTranslate;
+  private static String currentYoutubeRegion;
   private static int currentEconomyMode;
   private static int currentAbLoopFeature;
   private static int currentAnonymousMode;
@@ -184,6 +185,8 @@ public class SettingsManager {
         settings.getString("redditPath", Configuration.DEFAULT_REDDIT_PATH);
     currentRedditAutoTranslate =
         settings.getInt("redditAutoTranslate", Configuration.DEFAULT_REDDIT_AUTO_TRANSLATE);
+    currentYoutubeRegion =
+        settings.getString("youtubeRegion", Configuration.DEFAULT_YOUTUBE_REGION);
     currentEconomyMode = settings.getInt("economyMode", Configuration.ECONOMY_MODE_OFF);
     currentAbLoopFeature =
         settings.getInt("abLoopFeature", Configuration.AB_LOOP_FEATURE_ON);
@@ -247,6 +250,7 @@ public class SettingsManager {
     settings.put("redditPostsPerPage", Configuration.DEFAULT_REDDIT_POSTS_PER_PAGE);
     settings.put("redditPath", Configuration.DEFAULT_REDDIT_PATH);
     settings.put("redditAutoTranslate", Configuration.DEFAULT_REDDIT_AUTO_TRANSLATE);
+    settings.put("youtubeRegion", Configuration.DEFAULT_YOUTUBE_REGION);
     settings.put("economyMode", Configuration.ECONOMY_MODE_OFF);
     settings.put("abLoopFeature", Configuration.AB_LOOP_FEATURE_ON);
     settings.put("anonymousMode", Configuration.ANONYMOUS_MODE_OFF);
@@ -680,6 +684,30 @@ public class SettingsManager {
             : Configuration.REDDIT_TRANSLATE_OFF;
     saveSetting("redditAutoTranslate", value);
     currentRedditAutoTranslate = value;
+  }
+
+  /** Country code used by the S60Tube search API; empty uses the site default. */
+  public String getYoutubeRegion() {
+    if (currentYoutubeRegion == null) {
+      currentYoutubeRegion = Configuration.DEFAULT_YOUTUBE_REGION;
+    }
+    return currentYoutubeRegion;
+  }
+
+  public void saveYoutubeRegion(String region) throws RecordStoreException {
+    String value = region == null ? "" : region.trim().toUpperCase();
+    boolean supported = false;
+    for (int i = 0; i < Configuration.YOUTUBE_REGION_CODES.length; i++) {
+      if (Configuration.YOUTUBE_REGION_CODES[i].equals(value)) {
+        supported = true;
+        break;
+      }
+    }
+    if (!supported) {
+      value = Configuration.DEFAULT_YOUTUBE_REGION;
+    }
+    saveSetting("youtubeRegion", value);
+    currentYoutubeRegion = value;
   }
 
   public int getEconomyMode() {

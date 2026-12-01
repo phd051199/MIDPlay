@@ -1,7 +1,11 @@
 package midplay.net;
 
+import cc.nnproject.json.JSON;
+import cc.nnproject.json.JSONArray;
+import cc.nnproject.json.JSONObject;
 import java.util.Vector;
 import midplay.store.Configuration;
+import midplay.store.SettingsManager;
 import midplay.util.HtmlText;
 import midplay.util.Utils;
 
@@ -31,6 +35,28 @@ public final class YoutubeApi {
   }
 
   public static String searchUrl(String query) {
+    return searchUrl(query, 1);
+  }
+
+  /**
+   * JSON search endpoint of S60Tube. Unlike the public HTML page, this API accepts the country
+   * stored in the YouTube settings, so results follow the selected country.
+   */
+  public static String searchUrl(String query, int page) {
+    StringBuffer url = new StringBuffer(baseUrl());
+    url.append("/api/v1/search?q=").append(Utils.urlEncode(query == null ? "" : query));
+    String region = SettingsManager.getInstance().getYoutubeRegion();
+    if (region != null && region.length() > 0) {
+      url.append("&region=").append(region);
+    }
+    if (page > 1) {
+      url.append("&page=").append(page);
+    }
+    return url.toString();
+  }
+
+  /** Public HTML search page, used as a fallback when the JSON endpoint is unavailable. */
+  public static String searchHtmlUrl(String query) {
     return baseUrl() + "/search?q=" + Utils.urlEncode(query == null ? "" : query);
   }
 
@@ -62,11 +88,29 @@ public final class YoutubeApi {
   }
 
   /**
+   * Parses a search response. The JSON search endpoint and the public HTML page are both accepted
+   * so the client keeps working if one of them is unavailable.
+   */
+  public static Vector parseVideos(String body) {
+    if (body == null || body.length() == 0) {
+      return new Vector();
+    }
+    int from = 0;
+    while (from < body.length() && isSpace(body.charAt(from))) {
+      from++;
+    }
+    if (from < body.length() && body.charAt(from) == '[') {
+      return parseJsonVideos(body);
+    }
+    return parseHtmlVideos(body);
+  }
+
+  /**
    * Parses the video cards of a S60Tube search result page. Each card repeats the same
    * {@code /video/<id>} link three times, so the parser works from the card wrapper and keeps one
    * row per video.
    */
-  public static Vector parseVideos(String html) {
+  private static Vector parseHtmlVideos(String html) {
     Vector result = new Vector();
     if (html == null || html.length() == 0) {
       return result;
@@ -123,6 +167,81 @@ public final class YoutubeApi {
       result.addElement(row);
     }
     return result;
+  }
+
+  private static boolean isSpace(char c) {
+    return c == ' ' || c == '\n' || c == '\r' || c == '\t';
+  }
+
+  private static Vector parseJsonVideos(String json) {    Vector result = new Vector();
+    try {
+      JSONArray items = JSON.getArray(json);
+      if (items == null) {
+        return result;
+      }
+      for (int i = 0; i < items.size(); i++) {
+        JSONObject item = items.getObject(i);
+        if (item == null || !"video".equals(item.getString("type", ""))) {
+          continue;
+        }
+        String id = item.getString("videoId", "");
+        if (!isVideoId(id)) {
+          continue;
+        }
+        String title = item.getString("title", "");
+        if (title.length() == 0) {
+          title = id;
+        }
+        String[] row = new String[VIDEO_SIZE];
+        row[VIDEO_ID] = id;
+        row[VIDEO_TITLE] = title.trim();
+        row[VIDEO_CHANNEL] = item.getString("author", "").trim();
+        row[VIDEO_CHANNEL_ID] = item.getString("authorId", "");
+        row[VIDEO_DURATION] = jsonDuration(item);
+        row[VIDEO_META] = jsonMeta(item);
+        row[VIDEO_THUMB] = thumbnailUrl(id);
+        result.addElement(row);
+      }
+    } catch (Exception e) {
+      // Malformed JSON is treated as an empty result so the caller can fall back to HTML.
+    }
+    return result;
+  }
+
+  private static String jsonDuration(JSONObject item) {
+    try {
+      JSONArray overlays = item.getArray("thumbnailOverlays");
+      if (overlays != null) {
+        for (int i = 0; i < overlays.size(); i++) {
+          JSONObject overlay = overlays.getObject(i);
+          if (overlay != null
+              && "ThumbnailOverlayTimeStatus".equals(overlay.getString("type", ""))) {
+            String text = overlay.getString("text", "").trim();
+            if (isClock(text)) {
+              return text;
+            }
+          }
+        }
+      }
+    } catch (Exception e) {
+    }
+    return "";
+  }
+
+  private static String jsonMeta(JSONObject item) {
+    StringBuffer meta = new StringBuffer();
+    String views = item.getString("viewCountText", "").trim();
+    String published = item.getString("publishedText", "").trim();
+    if (views.length() > 0) {
+      meta.append(views);
+    }
+    if (published.length() > 0) {
+      if (meta.length() > 0) {
+        meta.append(" • ");
+      }
+      meta.append(published);
+    }
+    return meta.toString();
   }
 
   /** Returns the next-page URL from a S60Tube result page, or an empty string on the last page. */
