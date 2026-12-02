@@ -42,17 +42,20 @@ public final class WattpadStoryScreen extends BaseList {
   private final Command downloadCommand;
   private final Command removeDownloadCommand;
   private boolean continueAdded;
+  private boolean local;
 
-  public WattpadStoryScreen(Navigator navigator, String storyId, String json) {
+  /** Opens a story parsed once on the network thread, avoiding heavy JSON work on the UI thread. */
+  public WattpadStoryScreen(
+      Navigator navigator, String storyId, WattpadApi.StoryData story) {
     this(
         navigator,
         storyId,
-        WattpadApi.parseTitle(json),
-        WattpadApi.parseParts(json),
-        WattpadApi.parseDescription(json),
-        WattpadApi.parseStoryDetails(json),
-        WattpadApi.parseAuthorUsername(json),
-        WattpadApi.parseCover(json),
+        story == null ? "" : story.title,
+        story == null ? new Vector() : story.parts,
+        story == null ? "" : story.description,
+        story == null ? "" : story.details,
+        story == null ? "" : story.author,
+        story == null ? "" : story.cover,
         false);
   }
 
@@ -111,14 +114,23 @@ public final class WattpadStoryScreen extends BaseList {
     if (!offline) {
       addCommand(recommendationsCommand);
     }
-    WattpadDownloadManager.getInstance().cacheDownloadedParts(this.storyId);
+    updateLocalState();
     refresh();
     updateHeader();
   }
 
+  /** Detects a downloaded story once instead of checking every chapter file on the card. */
+  private void updateLocalState() {
+    WattpadDownloadManager downloads = WattpadDownloadManager.getInstance();
+    local = downloads.hasLocalStory(storyId);
+    if (local) {
+      downloads.cacheDownloadedParts(storyId);
+    }
+  }
+
   protected void showNotify() {
     super.showNotify();
-    WattpadDownloadManager.getInstance().cacheDownloadedParts(storyId);
+    updateLocalState();
     refresh();
     updateHeader();
   }
@@ -132,7 +144,7 @@ public final class WattpadStoryScreen extends BaseList {
       if (i == lastRead) {
         label = "» " + label;
       }
-      if (downloads.isChapterDownloaded(storyId, part[WattpadApi.PART_ID])) {
+      if (local && downloads.isChapterDownloaded(storyId, part[WattpadApi.PART_ID])) {
         label = label + " [+]";
       }
       append(label, null);
@@ -141,16 +153,16 @@ public final class WattpadStoryScreen extends BaseList {
 
   private void updateHeader() {
     WattpadDownloadManager downloads = WattpadDownloadManager.getInstance();
-    int downloaded = downloads.getDownloadedCount(storyId);
+    int downloaded = local ? downloads.getDownloadedCount(storyId) : 0;
     int total = parts.size();
-    boolean complete = total > 0 && downloaded >= total;
+    boolean complete = local && total > 0 && downloaded >= total;
     setTitle(shorten(storyTitle) + (complete ? " [" + Lang.tr("wattpad.offline") + "]" : ""));
-    if (downloaded > 0 && !downloads.isDownloading(storyId)) {
+    if (local && downloaded > 0 && !downloads.isDownloading(storyId)) {
       addCommand(removeDownloadCommand);
     } else {
       removeCommand(removeDownloadCommand);
     }
-    if (downloaded < total && !downloads.isDownloading(storyId)) {
+    if (!complete && !downloads.isDownloading(storyId)) {
       addCommand(downloadCommand);
     } else {
       removeCommand(downloadCommand);

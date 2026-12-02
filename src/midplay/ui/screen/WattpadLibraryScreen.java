@@ -343,6 +343,8 @@ public final class WattpadLibraryScreen extends BaseList {
             WattpadApi.storyUrl(entry[WattpadProgressManager.ENTRY_ID]),
             new HttpTextOperation.Listener() {
               public void onText(final String text) {
+                // Parse off the UI thread; long chapter lists are expensive.
+                final WattpadApi.StoryData data = WattpadApi.parseStory(text);
                 navigator.callSerially(
                     new Runnable() {
                       public void run() {
@@ -350,9 +352,9 @@ public final class WattpadLibraryScreen extends BaseList {
                         // Do not dismiss the loading alert here. forward() replaces it and pushes
                         // the library (beforeAlert) into the history, so Back returns to the list.
                         if (storyPage || archived) {
-                          openChapters(entry, text);
+                          openChapters(entry, data);
                         } else {
-                          resume(entry, text);
+                          resume(entry, data);
                         }
                       }
                     });
@@ -390,30 +392,29 @@ public final class WattpadLibraryScreen extends BaseList {
   }
 
   /** Archived stories and the "open story" command show the chapter list, not the reader. */
-  private void openChapters(String[] entry, String json) {
-    if (WattpadApi.parseParts(json).size() == 0) {
-      String error = WattpadApi.parseError(json);
+  private void openChapters(String[] entry, WattpadApi.StoryData data) {
+    if (data.parts.size() == 0) {
+      String error = data.errorMessage();
       navigator.showAlert(
           error.length() == 0 ? Lang.tr("wattpad.empty") : error, AlertType.ERROR);
       return;
     }
     navigator.forward(
-        new WattpadStoryScreen(navigator, entry[WattpadProgressManager.ENTRY_ID], json));
+        new WattpadStoryScreen(navigator, entry[WattpadProgressManager.ENTRY_ID], data));
   }
 
-  private void resume(String[] entry, String json) {
-    Vector parts = WattpadApi.parseParts(json);
-    if (parts.size() == 0) {
-      String error = WattpadApi.parseError(json);
+  private void resume(String[] entry, WattpadApi.StoryData data) {
+    if (data.parts.size() == 0) {
+      String error = data.errorMessage();
       navigator.showAlert(
           error.length() == 0 ? Lang.tr("wattpad.empty") : error, AlertType.ERROR);
       return;
     }
-    String storyTitle = WattpadApi.parseTitle(json);
+    String storyTitle = data.title;
     if (storyTitle.length() == 0) {
       storyTitle = entry[WattpadProgressManager.ENTRY_TITLE];
     }
-    resume(entry, parts, storyTitle);
+    resume(entry, data.parts, storyTitle);
   }
 
   private void resume(String[] entry, Vector parts, String storyTitle) {

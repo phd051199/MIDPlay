@@ -49,6 +49,8 @@ public final class WattpadDownloadManager implements CommandListener {
   private static final String METADATA_FILE = "story.json";
   private static final String CHAPTER_SUFFIX = ".txt";
   private static final String TEMP_SUFFIX = ".part";
+  /** Marker stored in {@link #storyCache} for a story that has no local metadata. */
+  private static final Object NOT_LOCAL = new Object();
 
   private static final Command MINIMIZE_COMMAND =
       new Command(Lang.tr("download.minimize"), Command.SCREEN, 1);
@@ -84,6 +86,7 @@ public final class WattpadDownloadManager implements CommandListener {
   }
 
   private final Hashtable storyCache = new Hashtable();
+  private final Hashtable folderCache = new Hashtable();
   private final Hashtable chapterCache = new Hashtable();
 
   private Job job;
@@ -154,7 +157,16 @@ public final class WattpadDownloadManager implements CommandListener {
 
   /** True when the story has a download folder, even if its metadata is unreadable. */
   public boolean hasLocalStory(String storyId) {
-    return storyId != null && exists(storyDir(storyId));
+    if (storyId == null) {
+      return false;
+    }
+    Object cached = folderCache.get(storyId);
+    if (cached != null) {
+      return cached != NOT_LOCAL && ((Boolean) cached).booleanValue();
+    }
+    boolean result = exists(storyDir(storyId));
+    folderCache.put(storyId, result ? Boolean.TRUE : NOT_LOCAL);
+    return result;
   }
 
   /**
@@ -163,19 +175,16 @@ public final class WattpadDownloadManager implements CommandListener {
    * is a no-op, so they can still be passed to readChapter().
    */
   public Vector getLocalPartsForLibrary(String storyId) {
+    if (!hasLocalStory(storyId)) {
+      return null;
+    }
     Vector parts = getLocalParts(storyId);
     if (parts != null && parts.size() > 0) {
       return parts;
     }
-    if (storyId == null) {
-      return null;
-    }
     FileConnection dir = null;
     try {
       String path = storyDir(storyId);
-      if (!exists(path)) {
-        return null;
-      }
       dir = (FileConnection) Connector.open(path, Connector.READ);
       Enumeration files = dir.list();
       Vector found = new Vector();
@@ -420,6 +429,7 @@ public final class WattpadDownloadManager implements CommandListener {
       closeQuietly(dir);
     }
     storyCache.remove(storyId);
+    folderCache.remove(storyId);
     chapterCache.clear();
   }
 
@@ -737,12 +747,10 @@ public final class WattpadDownloadManager implements CommandListener {
     }
     Object cached = storyCache.get(storyId);
     if (cached != null) {
-      return (LocalStory) cached;
+      return cached == NOT_LOCAL ? null : (LocalStory) cached;
     }
     LocalStory loaded = readStory(storyId);
-    if (loaded != null) {
-      storyCache.put(storyId, loaded);
-    }
+    storyCache.put(storyId, loaded == null ? NOT_LOCAL : (Object) loaded);
     return loaded;
   }
 
@@ -817,6 +825,7 @@ public final class WattpadDownloadManager implements CommandListener {
       story.cover = cover == null ? "" : cover;
       story.parts = parts;
       storyCache.put(storyId, story);
+      folderCache.put(storyId, Boolean.TRUE);
       return true;
     } catch (Exception e) {
       return false;

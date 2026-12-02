@@ -117,12 +117,13 @@ public final class WattpadScreen extends BaseForm {
             WattpadApi.storyUrl(entry[WattpadProgressManager.ENTRY_ID]),
             new HttpTextOperation.Listener() {
               public void onText(final String text) {
+                final WattpadApi.StoryData data = WattpadApi.parseStory(text);
                 navigator.callSerially(
                     new Runnable() {
                       public void run() {
                         // Leave the loading alert in place; forward() replaces it and keeps the
                         // Wattpad menu in the history.
-                        openLatest(entry, text);
+                        openLatest(entry, data);
                       }
                     });
               }
@@ -140,19 +141,18 @@ public final class WattpadScreen extends BaseForm {
             MAX_STORY_BYTES));
   }
 
-  private void openLatest(String[] entry, String json) {
-    Vector parts = WattpadApi.parseParts(json);
-    if (parts.size() == 0) {
-      String error = WattpadApi.parseError(json);
+  private void openLatest(String[] entry, WattpadApi.StoryData data) {
+    if (data.parts.size() == 0) {
+      String error = data.errorMessage();
       navigator.showAlert(
           error.length() == 0 ? Lang.tr("wattpad.empty") : error, AlertType.ERROR);
       return;
     }
-    String storyTitle = WattpadApi.parseTitle(json);
+    String storyTitle = data.title;
     if (storyTitle.length() == 0) {
       storyTitle = entry[WattpadProgressManager.ENTRY_TITLE];
     }
-    openLatest(entry, parts, storyTitle);
+    openLatest(entry, data.parts, storyTitle);
   }
 
   private void openLatest(String[] entry, Vector parts, String storyTitle) {

@@ -248,13 +248,17 @@ public final class WattpadReaderScreen extends BaseForm {
               }
 
               public void onSuccess(final String text, final boolean more, final int next) {
+                // Split the chapter on this thread: paginating hundreds of KB on the UI thread
+                // froze the device for a moment after the download finished.
+                final String[] newPages =
+                    Pager.paginate(text, SettingsManager.getInstance().getWattpadPageChars());
                 navigator.callSerially(
                     new Runnable() {
                       public void run() {
                         if (token != loadToken) {
                           return;
                         }
-                        applyText(text, startPage, false, more, next);
+                        applyPages(text, newPages, startPage, false, more, next);
                       }
                     });
               }
@@ -281,6 +285,7 @@ public final class WattpadReaderScreen extends BaseForm {
     removeCommand(continueLoadingCommand);
     continueAdded = false;
     final int token = ++loadToken;
+    final String loadedSoFar = fullText;
     MIDPlay.startOperation(
         new WattpadChapterOperation(
             partId,
@@ -299,6 +304,12 @@ public final class WattpadReaderScreen extends BaseForm {
               }
 
               public void onSuccess(final String text, final boolean more, final int next) {
+                final String[] newPages =
+                    text == null || text.length() == 0
+                        ? null
+                        : Pager.paginate(
+                            loadedSoFar + text,
+                            SettingsManager.getInstance().getWattpadPageChars());
                 navigator.callSerially(
                     new Runnable() {
                       public void run() {
@@ -308,10 +319,7 @@ public final class WattpadReaderScreen extends BaseForm {
                         loadingMore = false;
                         if (text != null && text.length() > 0) {
                           fullText = fullText + text;
-                          pages =
-                              Pager.paginate(
-                                  fullText,
-                                  SettingsManager.getInstance().getWattpadPageChars());
+                          pages = newPages;
                         }
                         moreAvailable = more;
                         nextLoadPage = next;
@@ -340,8 +348,25 @@ public final class WattpadReaderScreen extends BaseForm {
   /** Paginates a chapter (from disk or from the network) and shows the requested page. */
   private void applyText(
       String text, int startPage, boolean offline, boolean more, int next) {
+    applyPages(
+        text,
+        Pager.paginate(text, SettingsManager.getInstance().getWattpadPageChars()),
+        startPage,
+        offline,
+        more,
+        next);
+  }
+
+  /** Shows a chapter whose pages were already split off the UI thread. */
+  private void applyPages(
+      String text,
+      String[] pageArray,
+      int startPage,
+      boolean offline,
+      boolean more,
+      int next) {
     fullText = text;
-    pages = Pager.paginate(text, SettingsManager.getInstance().getWattpadPageChars());
+    pages = pageArray;
     moreAvailable = more;
     nextLoadPage = next;
     int target = startPage;

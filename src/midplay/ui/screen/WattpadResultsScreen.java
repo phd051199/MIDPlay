@@ -254,11 +254,13 @@ public final class WattpadResultsScreen extends BaseList {
             WattpadApi.storyUrl(story[WattpadApi.STORY_ID]),
             new HttpTextOperation.Listener() {
               public void onText(final String text) {
+                // Parse on the network thread; the UI thread must not re-read a long story JSON.
+                final WattpadApi.StoryData data = WattpadApi.parseStory(text);
                 navigator.callSerially(
                     new Runnable() {
                       public void run() {
                         loading = false;
-                        showStory(story, text);
+                        showStory(story, data);
                       }
                     });
               }
@@ -277,10 +279,9 @@ public final class WattpadResultsScreen extends BaseList {
             MAX_STORY_BYTES));
   }
 
-  private void showStory(String[] story, String json) {
-    Vector parts = WattpadApi.parseParts(json);
-    if (parts.size() == 0) {
-      String error = WattpadApi.parseError(json);
+  private void showStory(String[] story, WattpadApi.StoryData data) {
+    if (data.parts.size() == 0) {
+      String error = data.errorMessage();
       navigator.showAlert(
           error.length() == 0 ? Lang.tr("wattpad.empty") : error, AlertType.ERROR);
       return;
@@ -288,7 +289,7 @@ public final class WattpadResultsScreen extends BaseList {
     // Keep the loading alert as the current view until forward() replaces it: forward() then
     // pushes the results screen (beforeAlert) into the history, so Back returns here.
     navigator.forward(
-        new WattpadStoryScreen(navigator, story[WattpadApi.STORY_ID], json));
+        new WattpadStoryScreen(navigator, story[WattpadApi.STORY_ID], data));
   }
 
   private void loadMore() {

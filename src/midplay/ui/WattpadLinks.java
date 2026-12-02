@@ -157,13 +157,14 @@ public final class WattpadLinks {
             WattpadApi.storyUrl(storyId),
             new HttpTextOperation.Listener() {
               public void onText(final String text) {
+                // Parse on this thread (the UI thread would freeze on a long chapter list).
+                final WattpadApi.StoryData data = WattpadApi.parseStory(text);
                 navigator.callSerially(
                     new Runnable() {
                       public void run() {
-                        Vector parts = WattpadApi.parseParts(text);
-                        if (parts.size() == 0) {
+                        if (data.parts.size() == 0) {
                           navigator.dismissAlert();
-                          String message = WattpadApi.parseError(text);
+                          String message = data.errorMessage();
                           if (message.length() > 0) {
                             navigator.showAlert(message, AlertType.ERROR);
                           } else {
@@ -171,7 +172,7 @@ public final class WattpadLinks {
                           }
                           return;
                         }
-                        navigator.forward(new WattpadStoryScreen(navigator, storyId, text));
+                        navigator.forward(new WattpadStoryScreen(navigator, storyId, data));
                       }
                     });
               }
@@ -214,6 +215,9 @@ public final class WattpadLinks {
                         WattpadApi.storyUrl(storyId),
                         new HttpTextOperation.Listener() {
                           public void onText(final String story) {
+                            // Parsed here instead of in the UI runnable: a long chapter list is
+                            // expensive and used to stall the interface.
+                            final WattpadApi.StoryData data = WattpadApi.parseStory(story);
                             navigator.callSerially(
                                 new Runnable() {
                                   public void run() {
@@ -221,8 +225,8 @@ public final class WattpadLinks {
                                         navigator,
                                         partId,
                                         storyId,
-                                        WattpadApi.parseTitle(story),
-                                        WattpadApi.parseParts(story));
+                                        data.title,
+                                        data.parts);
                                   }
                                 });
                           }

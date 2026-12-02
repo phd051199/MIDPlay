@@ -50,6 +50,26 @@ public final class WattpadApi {
 
   private static final int COMMENTS_LIMIT = 20;
 
+  /** Everything the story screen needs, produced from a single JSON parse. */
+  public static final class StoryData {
+    public boolean valid;
+    public String title = "";
+    public Vector parts = new Vector();
+    public String description = "";
+    public String details = "";
+    public String author = "";
+    public String cover = "";
+    public String error = "";
+
+    /** Message to show when {@link #parts} is empty: server error, or a parse failure. */
+    public String errorMessage() {
+      if (error != null && error.length() > 0) {
+        return error;
+      }
+      return valid ? "" : Lang.tr("wattpad.parse_error");
+    }
+  }
+
   private static final String SEARCH_FIELDS =
       "&fields=stories(id,title,numParts,mature,cover,user(name))";
   private static final int SEARCH_LIMIT = 20;
@@ -374,13 +394,56 @@ public final class WattpadApi {
       if (root == null) {
         return Lang.tr("wattpad.parse_error");
       }
-      String error = root.getString("error", "");
+      return errorOf(root);
+    } catch (Exception e) {
+      return Lang.tr("wattpad.parse_error");
+    }
+  }
+
+  /**
+   * Parses the whole story response once. The story screen used to call six separate parsers, each
+   * re-reading the entire JSON, which froze the UI on long stories; this keeps a single pass and can
+   * safely run on the network thread.
+   */
+  public static StoryData parseStory(String json) {
+    StoryData data = new StoryData();
+    try {
+      JSONObject story = JSON.getObject(json);
+      if (story == null) {
+        return data;
+      }
+      data.valid = true;
+      data.title = text(story, "title");
+      data.description = text(story, "description");
+      data.cover = text(story, "cover");
+      data.parts = parseParts(story);
+      data.details = storyDetails(story);
+      data.author = authorUsername(story);
+      data.error = errorOf(story);
+    } catch (Exception e) {
+      // valid stays false so the caller can show the parse-error message.
+    }
+    return data;
+  }
+
+  private static String text(JSONObject object, String key) {
+    try {
+      String value = object.getString(key, "");
+      return value == null ? "" : value.trim();
+    } catch (Exception e) {
+      return "";
+    }
+  }
+
+  private static String errorOf(JSONObject object) {
+    try {
+      String error = object.getString("error", "");
       if (error == null || error.length() == 0) {
-        error = root.getString("message", "");
+        error = object.getString("message", "");
       }
       return error == null ? "" : error.trim();
     } catch (Exception e) {
-      return Lang.tr("wattpad.parse_error");
+      return "";
     }
   }
 
@@ -399,8 +462,7 @@ public final class WattpadApi {
   /** Parses the story title; empty when the response cannot be read. */
   public static String parseTitle(String json) {
     try {
-      String title = JSON.getObject(json).getString("title", "");
-      return title == null ? "" : title.trim();
+      return text(JSON.getObject(json), "title");
     } catch (Exception e) {
       return "";
     }
@@ -409,7 +471,15 @@ public final class WattpadApi {
   /** Username of the author of a story; empty when it cannot be read. */
   public static String parseAuthorUsername(String json) {
     try {
-      JSONObject user = JSON.getObject(json).getObject("user");
+      return authorUsername(JSON.getObject(json));
+    } catch (Exception e) {
+      return "";
+    }
+  }
+
+  private static String authorUsername(JSONObject story) {
+    try {
+      JSONObject user = story.getObject("user");
       if (user != null) {
         String username = user.getString("username", "");
         if (username.length() == 0) {
@@ -424,9 +494,16 @@ public final class WattpadApi {
 
   /** Multi-line overview of a story: author, chapters, reads, votes, status, language and tags. */
   public static String parseStoryDetails(String json) {
+    try {
+      return storyDetails(JSON.getObject(json));
+    } catch (Exception e) {
+      return "";
+    }
+  }
+
+  private static String storyDetails(JSONObject story) {
     StringBuffer sb = new StringBuffer();
     try {
-      JSONObject story = JSON.getObject(json);
       appendLine(sb, Lang.tr("wattpad.story_title"), story.getString("title", ""));
       JSONObject user = null;
       try {
@@ -569,9 +646,17 @@ public final class WattpadApi {
 
   /** Parses the chapter list into rows laid out with the {@code PART_*} indexes. */
   public static Vector parseParts(String json) {
+    try {
+      return parseParts(JSON.getObject(json));
+    } catch (Exception e) {
+      return new Vector();
+    }
+  }
+
+  private static Vector parseParts(JSONObject story) {
     Vector result = new Vector();
     try {
-      JSONArray parts = JSON.getObject(json).getArray("parts");
+      JSONArray parts = story.getArray("parts");
       if (parts == null) {
         return result;
       }
