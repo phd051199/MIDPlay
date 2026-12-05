@@ -28,6 +28,7 @@ public class Configuration {
   public static final String DEFAULT_WATTPAD_PATH = "file:///SDCard/MIDPlay/Wattpad/";
   public static final String DEFAULT_PINTEREST_PATH = "file:///SDCard/MIDPlay/Pinterest/";
   public static final String DEFAULT_REDDIT_PATH = "file:///SDCard/MIDPlay/Reddit/";
+  public static final String DEFAULT_BLUESKY_PATH = "file:///SDCard/MIDPlay/Bluesky/";
 
   public static final String MENU_SEARCH = "menu.search";
   public static final String MENU_FAVORITES = "menu.favorites";
@@ -50,6 +51,7 @@ public class Configuration {
   public static final String MENU_WATTPAD = "menu.wattpad";
   public static final String MENU_PINTEREST = "menu.pinterest";
   public static final String MENU_REDDIT = "menu.reddit";
+  public static final String MENU_BLUESKY = "menu.bluesky";
   public static final String MENU_YOUTUBE = "menu.youtube";
   public static final String MENU_TELEPROMPTER = "menu.teleprompter";
 
@@ -114,6 +116,11 @@ public class Configuration {
 
   public static final String DEFAULT_REDDIT_API_URL = "http://opentty.fun/reddit.php";
   public static final String DEFAULT_REDDIT_IMAGE_PROXY = "http://opentty.fun/proxy.php?url=";
+  public static final String DEFAULT_BLUESKY_API_URL = "http://opentty.fun/bsky.php";
+  public static final String DEFAULT_BLUESKY_IMAGE_PROXY = "http://opentty.fun/proxy.php?url=";
+  public static final int DEFAULT_BLUESKY_POSTS_PER_PAGE = 20;
+  public static final int BLUESKY_POSTS_PER_PAGE_MIN = 1;
+  public static final int BLUESKY_POSTS_PER_PAGE_MAX = 25;
   public static final String DEFAULT_YOUTUBE_IMAGE_PROXY = "http://opentty.fun/proxy.php?url=";
   public static final int DEFAULT_REDDIT_POSTS_PER_PAGE = 20;
   public static final int REDDIT_POSTS_PER_PAGE_MIN = 1;
@@ -259,6 +266,7 @@ public class Configuration {
   public static Image wattpadIcon;
   public static Image pinterestIcon;
   public static Image redditIcon;
+  public static Image blueskyIcon;
   public static Image youtubeIcon;
   public static Image fileExplorerIcon;
   public static Image folderBadgeIcon;
@@ -304,6 +312,7 @@ public class Configuration {
     wattpadIcon = Utils.resizeImageToFit(Image.createImage("/wattpad.png"), 36, 36);
     pinterestIcon = Utils.resizeImageToFit(Image.createImage("/pinterest.png"), 36, 36);
     redditIcon = Utils.resizeImageToFit(Image.createImage("/reddit.png"), 36, 36);
+    blueskyIcon = createBlueskyIcon();
     youtubeIcon = createYoutubeIcon();
     fileExplorerIcon = createFileExplorerIcon();
 
@@ -311,6 +320,23 @@ public class Configuration {
     musicBadgeIcon = Utils.resizeImageToFit(musicIcon, BADGE_SIZE, BADGE_SIZE);
 
     loadPlayerIcons();
+  }
+
+  private static Image createBlueskyIcon() {
+    Image image = Image.createImage(36, 36);
+    Graphics graphics = image.getGraphics();
+    // Simple blue sky badge with a white butterfly mark.
+    graphics.setColor(0x0A6FD6);
+    graphics.fillRoundRect(2, 4, 32, 28, 8, 8);
+    graphics.setColor(0x7FC6FF);
+    graphics.fillRoundRect(3, 5, 30, 10, 8, 8);
+    graphics.setColor(0xFFFFFF);
+    graphics.fillArc(7, 12, 10, 10, 20, 220);
+    graphics.fillArc(19, 12, 10, 10, 300, 220);
+    graphics.fillTriangle(18, 20, 14, 28, 22, 28);
+    graphics.setColor(0xDDF2FF);
+    graphics.drawLine(18, 18, 18, 27);
+    return image;
   }
 
   private static Image createYoutubeIcon() {

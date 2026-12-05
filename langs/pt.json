@@ -105,7 +105,8 @@
     "reddit": "Reddit",
     "youtube": "YouTube",
     "discord": "Discord",
-    "discofi": "Discofi"
+    "discofi": "Discofi",
+    "bluesky": "Bluesky"
   },
   "mpgram": {
     "send_note": "Enviar nota",
@@ -395,7 +396,8 @@
     "wattpad_page_chars": "Caracteres por página",
     "wattpad_language": "Idioma das buscas",
     "wattpad_path": "Pasta do Wattpad",
-    "ab_loop": "Habilitar recurso de repetição A/B"
+    "ab_loop": "Habilitar recurso de repetição A/B",
+    "group_bluesky": "Bluesky"
   },
   "status": {
     "error": "Ocorreu um erro",
@@ -1028,5 +1030,44 @@
   "pinterest.saved_pin_online": "Pin salvo no board do Pinterest",
   "pinterest.saved_many_online": "Salvos no Pinterest: {0}/{1}",
   "pinterest.online_save_error": "Não foi possível salvar no Pinterest",
-  "pinterest.feed_login_required": "Entre para usar esta função"
+  "pinterest.feed_login_required": "Entre para usar esta função",
+  "bluesky": {
+    "title": "Bluesky",
+    "search.users": "Usuários",
+    "search.posts": "Posts",
+    "users": "Usuários",
+    "posts": "Posts",
+    "timeline": "Timeline",
+    "post_action": "Novo post",
+    "post_text": "O que está acontecendo?",
+    "post_title": "Post",
+    "my_profile": "Meu perfil",
+    "open_profile": "Abrir perfil",
+    "save_post": "Salvar post",
+    "saved": "Salvo",
+    "favorites": "Posts salvos",
+    "settings_title": "Configurações do Bluesky",
+    "login_title": "Entrar no Bluesky",
+    "handle_or_email": "Handle ou e-mail",
+    "app_password": "Senha de app",
+    "login_required": "Entre na sua conta do Bluesky primeiro",
+    "like": "Curtir / Remover curtida",
+    "repost": "Repostar / Desfazer repost",
+    "liked": "Curtido",
+    "unliked": "Curtida removida",
+    "reposted": "Repostado",
+    "unreposted": "Repost removido",
+    "posted": "Post publicado",
+    "deleted": "Post apagado",
+    "edit_profile": "Editar perfil",
+    "display_name": "Nome",
+    "description": "Bio",
+    "likes": "Curtidas",
+    "reposts": "Reposts",
+    "replies": "Respostas",
+    "select_post": "Selecione um post"
+  },
+  "common": {
+    "required": "Este campo é obrigatório"
+  }
 }
