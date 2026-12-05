@@ -5,7 +5,6 @@ import javax.microedition.lcdui.Choice;
 import javax.microedition.lcdui.ChoiceGroup;
 import javax.microedition.lcdui.Command;
 import javax.microedition.lcdui.Displayable;
-import javax.microedition.lcdui.StringItem;
 import javax.microedition.lcdui.TextField;
 import midplay.MIDPlay;
 import midplay.net.HttpTextOperation;
@@ -27,7 +26,6 @@ public final class PinterestScreen extends BaseForm {
   private final TextField queryField;
   private final ChoiceGroup searchTypeGroup;
   private final ChoiceGroup history;
-  private final StringItem accountItem = new StringItem(Lang.tr("pinterest.account"), "");
   private final Command favoritesCommand;
   private final Command settingsCommand;
   private final Command feedCommand;
@@ -40,7 +38,6 @@ public final class PinterestScreen extends BaseForm {
 
   public PinterestScreen(Navigator navigator) {
     super(Lang.tr("pinterest.title"), navigator);
-    append(accountItem);
     queryField = new TextField(Lang.tr("pinterest.search_field"), "", 120, TextField.ANY);
     append(queryField);
 
@@ -233,17 +230,12 @@ public final class PinterestScreen extends BaseForm {
   }
 
   private void updateAccountUi() {
-    PinterestAccountsManager accounts = PinterestAccountsManager.getInstance();
-    String token = accounts.getActiveToken();
-    boolean active = token != null && token.length() > 0;
-    String user = accounts.getActiveUser();
-    if (!active) {
-      accountItem.setText(Lang.tr("pinterest.guest"));
+    String token = PinterestAccountsManager.getInstance().getActiveToken();
+    if (token == null || token.length() == 0) {
       removeCommand(logoutCommand);
       addCommand(loginCommand);
       return;
     }
-    accountItem.setText(user.length() > 0 ? user : Lang.tr("pinterest.account_unknown"));
     removeCommand(loginCommand);
     addCommand(logoutCommand);
   }

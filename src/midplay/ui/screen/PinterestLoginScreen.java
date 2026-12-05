@@ -46,6 +46,10 @@ public final class PinterestLoginScreen extends BaseForm {
     status.setText(Lang.tr("pinterest.login_starting"));
     refreshCommand = new Command(Lang.tr("pinterest.login_refresh"), Command.SCREEN, 1);
     addCommand(refreshCommand);
+    // Some MIDP runtimes do not call showNotify() for Form screens, which left the screen stuck
+    // on "requesting QR code" until the user pressed the refresh command. Start the request here
+    // too; startLogin() is guarded so showNotify() cannot start a second one.
+    startLogin();
   }
 
   protected void showNotify() {
