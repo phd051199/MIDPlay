@@ -99,7 +99,7 @@ public class Lang {
     "youtube.remove_saved", "youtube.saved", "youtube.already_saved", "youtube.removed_saved", "youtube.save_error", "youtube.share", "youtube.open_browser", "youtube.browser_error", "youtube.favorites", "youtube.favorites_empty",
     "youtube.clear_all", "youtube.clear_confirm", "youtube.open", "youtube.remove", "youtube.settings_title", "youtube.region", "youtube.region_auto", "pinterest.new_board", "pinterest.board_name", "pinterest.board_description",
     "pinterest.board_name_required", "pinterest.board_created", "pinterest.board_renamed", "pinterest.board_deleted", "pinterest.rename_board", "pinterest.delete_board", "pinterest.delete_board_confirm", "pinterest.my_boards", "pinterest.my_boards_empty", "pinterest.online_board",
-    "pinterest.saving_online", "pinterest.saved_pin_online", "pinterest.saved_many_online", "pinterest.online_save_error", "common.required"
+    "pinterest.saving_online", "pinterest.saved_pin_online", "pinterest.saved_many_online", "pinterest.online_save_error", "common.required", "pinterest.edit_board", "pinterest.board_privacy", "pinterest.board_public", "pinterest.board_secret"
   };
 
   private static class EN {
@@ -282,7 +282,8 @@ public class Lang {
       "Search country", "Automatic (site default)", "New board", "Board name", "Description (optional)",
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
-      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required"
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
+      "Edit board", "Privacy", "Public", "Secret"
     };
   }
 
@@ -466,7 +467,8 @@ public class Lang {
       "מדינת החיפוש", "אוטומטי (ברירת מחדל של האתר)", "New board", "Board name", "Description (optional)",
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
-      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required"
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
+      "Edit board", "Privacy", "Public", "Secret"
     };
   }
 
@@ -650,7 +652,8 @@ public class Lang {
       "Kraj wyszukiwania", "Automatycznie (domyślne ustawienie witryny)", "New board", "Board name", "Description (optional)",
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
-      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required"
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
+      "Edit board", "Privacy", "Public", "Secret"
     };
   }
 
@@ -834,7 +837,8 @@ public class Lang {
       "País da busca", "Automático (padrão do site)", "Novo board", "Nome do board", "Descrição (opcional)",
       "Digite um nome para o board", "Board criado", "Board renomeado", "Board excluído", "Renomear board",
       "Excluir board", "Excluir o board \"{0}\" do Pinterest?", "Meus boards", "Nenhum board encontrado", "Pinterest: {0}",
-      "Salvando no Pinterest...", "Pin salvo no board do Pinterest", "Salvos no Pinterest: {0}/{1}", "Não foi possível salvar no Pinterest", "Este campo é obrigatório"
+      "Salvando no Pinterest...", "Pin salvo no board do Pinterest", "Salvos no Pinterest: {0}/{1}", "Não foi possível salvar no Pinterest", "Este campo é obrigatório",
+      "Editar board", "Privacidade", "Público", "Secreto"
     };
   }
 
@@ -1018,7 +1022,8 @@ public class Lang {
       "Arama ülkesi", "Otomatik (site varsayılanı)", "New board", "Board name", "Description (optional)",
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
-      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required"
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
+      "Edit board", "Privacy", "Public", "Secret"
     };
   }
 
@@ -1202,7 +1207,8 @@ public class Lang {
       "Quốc gia tìm kiếm", "Tự động (mặc định của trang)", "New board", "Board name", "Description (optional)",
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
-      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required"
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
+      "Edit board", "Privacy", "Public", "Secret"
     };
   }
 

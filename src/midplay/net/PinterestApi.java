@@ -210,15 +210,19 @@ public final class PinterestApi {
     return url.toString();
   }
 
-  /** Renames a real board; description/privacy are left untouched by the proxy. */
-  public static String boardRenameUrl(String boardId, String name) {
+  /** Edits a real board (name/description/privacy). */
+  public static String boardEditUrl(String boardId, String name, String description, String privacy) {
     StringBuffer url =
         new StringBuffer(
             apiQuery(
                 "op=boardedit&board_id="
                     + Utils.urlEncode(boardId)
                     + "&name="
-                    + Utils.urlEncode(name)));
+                    + Utils.urlEncode(name)
+                    + "&description="
+                    + Utils.urlEncode(description)
+                    + "&privacy="
+                    + Utils.urlEncode(privacy)));
     appendToken(url);
     return url.toString();
   }

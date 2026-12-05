@@ -1031,5 +1031,9 @@
   "pinterest.feed_login_required": "Sign in to use this feature",
   "common": {
     "required": "This field is required"
-  }
+  },
+  "pinterest.edit_board": "Edit board",
+  "pinterest.board_privacy": "Privacy",
+  "pinterest.board_public": "Public",
+  "pinterest.board_secret": "Secret"
 }

@@ -25,7 +25,10 @@ public final class PinterestBoardsScreen extends BaseList {
   private final Command openCommand;
   private final Command renameCommand;
   private final Command deleteCommand;
+  private final Command moreCommand;
   private Vector boards = new Vector();
+  private String bookmark = "";
+  private boolean hasMore;
   private boolean loaded;
   private boolean loading;
 
@@ -35,6 +38,7 @@ public final class PinterestBoardsScreen extends BaseList {
     openCommand = new Command(Lang.tr("pinterest.open"), Command.SCREEN, 2);
     renameCommand = new Command(Lang.tr("pinterest.rename_board"), Command.SCREEN, 3);
     deleteCommand = new Command(Lang.tr("pinterest.delete_board"), Command.SCREEN, 4);
+    moreCommand = new Command(Lang.tr("pinterest.more"), Command.SCREEN, 5);
     addCommand(newBoardCommand);
     addCommand(openCommand);
     addCommand(renameCommand);
@@ -73,6 +77,7 @@ public final class PinterestBoardsScreen extends BaseList {
     setCommandVisible(openCommand, hasItems);
     setCommandVisible(renameCommand, hasItems);
     setCommandVisible(deleteCommand, hasItems);
+    setCommandVisible(moreCommand, hasMore);
   }
 
   private void setCommandVisible(Command command, boolean visible) {
@@ -96,6 +101,8 @@ public final class PinterestBoardsScreen extends BaseList {
       renameBoard();
     } else if (c == deleteCommand) {
       deleteBoard();
+    } else if (c == moreCommand) {
+      loadMore();
     }
   }
 
@@ -120,8 +127,14 @@ public final class PinterestBoardsScreen extends BaseList {
         new TextField(Lang.tr("pinterest.board_name"), "", 60, TextField.ANY);
     final TextField description =
         new TextField(Lang.tr("pinterest.board_description"), "", 200, TextField.ANY);
+    final javax.microedition.lcdui.ChoiceGroup privacy =
+        new javax.microedition.lcdui.ChoiceGroup(Lang.tr("pinterest.board_privacy"), javax.microedition.lcdui.Choice.EXCLUSIVE);
+    privacy.append(Lang.tr("pinterest.board_public"), null);
+    privacy.append(Lang.tr("pinterest.board_secret"), null);
+    privacy.setSelectedIndex(0, true);
     form.append(name);
     form.append(description);
+    form.append(privacy);
     form.addCommand(Commands.ok());
     form.addCommand(Commands.cancel());
     form.setCommandListener(
@@ -141,11 +154,12 @@ public final class PinterestBoardsScreen extends BaseList {
               return;
             }
             final String desc = description.getString().trim();
+            final String priv = privacy.getSelectedIndex() == 1 ? "secret" : "public";
             navigator.restoreDialogAndThen(
                 new Runnable() {
                   public void run() {
                     mutate(
-                        PinterestApi.boardCreateUrl(value, desc, "public"),
+                        PinterestApi.boardCreateUrl(value, desc, priv),
                         Lang.tr("pinterest.board_created"));
                   }
                 });
@@ -159,14 +173,19 @@ public final class PinterestBoardsScreen extends BaseList {
     if (board == null) {
       return;
     }
-    final Form form = new Form(Lang.tr("pinterest.rename_board"));
+    final Form form = new Form(Lang.tr("pinterest.edit_board"));
     final TextField name =
-        new TextField(
-            Lang.tr("pinterest.board_name"),
-            board[PinterestApi.BOARD_NAME],
-            60,
-            TextField.ANY);
+        new TextField(Lang.tr("pinterest.board_name"), board[PinterestApi.BOARD_NAME], 60, TextField.ANY);
+    final TextField description =
+        new TextField(Lang.tr("pinterest.board_description"), "", 200, TextField.ANY);
+    final javax.microedition.lcdui.ChoiceGroup privacy =
+        new javax.microedition.lcdui.ChoiceGroup(Lang.tr("pinterest.board_privacy"), javax.microedition.lcdui.Choice.EXCLUSIVE);
+    privacy.append(Lang.tr("pinterest.board_public"), null);
+    privacy.append(Lang.tr("pinterest.board_secret"), null);
+    privacy.setSelectedIndex(0, true);
     form.append(name);
+    form.append(description);
+    form.append(privacy);
     form.addCommand(Commands.ok());
     form.addCommand(Commands.cancel());
     form.setCommandListener(
@@ -185,11 +204,13 @@ public final class PinterestBoardsScreen extends BaseList {
                   Lang.tr("pinterest.board_name_required"), AlertType.ERROR);
               return;
             }
+            final String desc = description.getString().trim();
+            final String priv = privacy.getSelectedIndex() == 1 ? "secret" : "public";
             navigator.restoreDialogAndThen(
                 new Runnable() {
                   public void run() {
                     mutate(
-                        PinterestApi.boardRenameUrl(board[PinterestApi.BOARD_ID], value),
+                        PinterestApi.boardEditUrl(board[PinterestApi.BOARD_ID], value, desc, priv),
                         Lang.tr("pinterest.board_renamed"));
                   }
                 });
@@ -280,6 +301,8 @@ public final class PinterestBoardsScreen extends BaseList {
                           return;
                         }
                         boards = PinterestApi.parseBoards(text);
+                        bookmark = PinterestApi.parseBookmark(text);
+                        hasMore = bookmark.length() > 0 && boards.size() > 0;
                         refresh();
                         updateCommands();
                         loadCovers();
@@ -303,5 +326,69 @@ public final class PinterestBoardsScreen extends BaseList {
                     });
               }
             }));
+  }
+
+  private void loadMore() {
+    if (loading || !hasMore) {
+      return;
+    }
+    loading = true;
+    navigator.showLoadingAlert(Lang.tr("pinterest.loading"));
+    MIDPlay.startOperation(
+        new HttpTextOperation(
+            PinterestApi.myBoardsUrl(bookmark),
+            new HttpTextOperation.Listener() {
+              public void onText(final String text) {
+                navigator.callSerially(
+                    new Runnable() {
+                      public void run() {
+                        loading = false;
+                        navigator.dismissAlert();
+                        String error = PinterestApi.parseError(text);
+                        if (error.length() > 0) {
+                          navigator.showAlert(error, AlertType.ERROR, PinterestBoardsScreen.this);
+                          return;
+                        }
+                        Vector more = PinterestApi.parseBoards(text);
+                        String newBookmark = PinterestApi.parseBookmark(text);
+                        boolean end = newBookmark.length() == 0 || newBookmark.equals(bookmark);
+                        int added = 0;
+                        for (int i = 0; i < more.size(); i++) {
+                          String[] b = (String[]) more.elementAt(i);
+                          if (!containsBoard(b[PinterestApi.BOARD_ID])) {
+                            boards.addElement(b);
+                            added++;
+                          }
+                        }
+                        bookmark = newBookmark;
+                        hasMore = !end && added > 0;
+                        refresh();
+                        updateCommands();
+                        loadCovers();
+                      }
+                    });
+              }
+
+              public void onError(final Exception e) {
+                navigator.callSerially(
+                    new Runnable() {
+                      public void run() {
+                        loading = false;
+                        navigator.dismissAlert();
+                        navigator.showAlert(
+                            Lang.tr("pinterest.error"), AlertType.ERROR, PinterestBoardsScreen.this);
+                      }
+                    });
+              }
+            }));
+  }
+
+  private boolean containsBoard(String id) {
+    if (id == null) return false;
+    for (int i = 0; i < boards.size(); i++) {
+      String[] b = (String[]) boards.elementAt(i);
+      if (id.equals(b[PinterestApi.BOARD_ID])) return true;
+    }
+    return false;
   }
 }

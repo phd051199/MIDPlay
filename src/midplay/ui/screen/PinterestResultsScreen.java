@@ -471,8 +471,9 @@ public final class PinterestResultsScreen extends BaseList {
       return PinterestApi.relatedUrl(sourceId, sourceQuery, "", bookmark);
     }
     if (source == SOURCE_HOME) {
-      return PinterestApi.homeUrl(
-          PinterestAccountsManager.getInstance().getActiveToken(), bookmark);
+      String token = (sourceId != null && sourceId.length() > 0)
+          ? sourceId : PinterestAccountsManager.getInstance().getActiveToken();
+      return PinterestApi.homeUrl(token, bookmark);
     }
     return PinterestApi.searchPinsUrl(sourceId, bookmark);
   }

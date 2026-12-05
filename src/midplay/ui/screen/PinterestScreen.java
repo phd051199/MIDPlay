@@ -252,16 +252,15 @@ public final class PinterestScreen extends BaseForm {
   }
 
   private void openFeed() {
-    final String token = PinterestAccountsManager.getInstance().getActiveToken();
-    if (token == null || token.length() == 0) {
+    if (!PinterestApi.hasSession()) {
       navigator.showAlert(Lang.tr("pinterest.feed_login_required"), AlertType.INFO);
-      navigator.forward(new PinterestLoginScreen(navigator));
       return;
     }
     if (loading) {
       return;
     }
     loading = true;
+    final String token = PinterestAccountsManager.getInstance().getActiveToken();
     navigator.showLoadingAlert(
         Lang.tr("pinterest.loading"),
         new Runnable() {
@@ -280,31 +279,36 @@ public final class PinterestScreen extends BaseForm {
                         loading = false;
                         String error = PinterestApi.parseError(text);
                         if (error.length() > 0) {
-                          navigator.dismissAlert();
+                          if (error.indexOf("sessao") >= 0 || error.indexOf("session") >= 0) {
+                            PinterestAccountsManager.getInstance().removeAccount(token);
+                            updateAccountUi();
+                          }
                           navigator.showAlert(error, AlertType.ERROR);
                           return;
                         }
-                        java.util.Vector pins = PinterestApi.parsePins(text);
-                        if (pins.size() == 0) {
-                          navigator.dismissAlert();
-                          if (PinterestApi.parseAccount(text).length() == 0) {
-                            PinterestAccountsManager.getInstance().removeAccount(token);
-                            updateAccountUi();
-                            navigator.showAlert(
-                                Lang.tr("pinterest.session_expired"), AlertType.ERROR);
-                          } else {
-                            showEmpty();
-                          }
+                        String account = PinterestApi.parseAccount(text);
+                        if (account.length() == 0) {
+                          PinterestAccountsManager.getInstance().removeAccount(token);
+                          updateAccountUi();
+                          navigator.showAlert(
+                              Lang.tr("pinterest.session_expired"), AlertType.ERROR);
+                          return;
+                        }
+                        java.util.Vector items = PinterestApi.parsePins(text);
+                        if (items.size() == 0) {
+                          navigator.showAlert(Lang.tr("pinterest.empty"), AlertType.INFO);
                           return;
                         }
                         navigator.forward(
                             new PinterestResultsScreen(
                                 navigator,
                                 PinterestResultsScreen.SOURCE_HOME,
+                                token,
+                                "",
                                 "",
                                 "",
                                 Lang.tr("pinterest.feed"),
-                                pins,
+                                items,
                                 PinterestApi.parseBookmark(text)),
                             PinterestScreen.this);
                       }
@@ -316,7 +320,6 @@ public final class PinterestScreen extends BaseForm {
                     new Runnable() {
                       public void run() {
                         loading = false;
-                        navigator.dismissAlert();
                         navigator.showAlert(e.toString(), AlertType.ERROR);
                       }
                     });
