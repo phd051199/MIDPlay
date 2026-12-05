@@ -5,6 +5,7 @@ import cc.nnproject.json.JSONArray;
 import cc.nnproject.json.JSONObject;
 import java.util.Vector;
 import midplay.store.Configuration;
+import midplay.store.PinterestAccountsManager;
 import midplay.store.SettingsManager;
 import midplay.util.Lang;
 import midplay.util.Utils;
@@ -91,17 +92,22 @@ public final class PinterestApi {
     StringBuffer url =
         new StringBuffer(apiQuery("op=search&scope=" + scope + "&n=" + pageSize()));
     url.append("&q=").append(Utils.urlEncode(query));
+    appendToken(url);
     appendBookmark(url, bookmark);
     return url.toString();
   }
 
   public static String userUrl(String username) {
-    return apiQuery("op=user&u=" + Utils.urlEncode(username));
+    StringBuffer url = new StringBuffer(apiQuery("op=user&u=" + Utils.urlEncode(username)));
+    appendToken(url);
+    return url.toString();
   }
 
   /** Pin detail by numeric id; ids with a non-numeric prefix are rejected by the proxy. */
   public static String pinUrl(String id) {
-    return apiQuery("op=pin&id=" + Utils.urlEncode(id));
+    StringBuffer url = new StringBuffer(apiQuery("op=pin&id=" + Utils.urlEncode(id)));
+    appendToken(url);
+    return url.toString();
   }
 
   /**
@@ -118,6 +124,7 @@ public final class PinterestApi {
                     + Utils.urlEncode(id)
                     + "&q="
                     + Utils.urlEncode(relatedQuery(title, description))));
+    appendToken(url);
     appendBookmark(url, bookmark);
     return url.toString();
   }
@@ -136,14 +143,18 @@ public final class PinterestApi {
   }
 
   public static String boardUrl(String username, String slug) {
-    return apiQuery(
-        "op=board&u=" + Utils.urlEncode(username) + "&s=" + Utils.urlEncode(slug));
+    StringBuffer url =
+        new StringBuffer(
+            apiQuery("op=board&u=" + Utils.urlEncode(username) + "&s=" + Utils.urlEncode(slug)));
+    appendToken(url);
+    return url.toString();
   }
 
   public static String userPinsUrl(String username, String bookmark) {
     StringBuffer url =
         new StringBuffer(
             apiQuery("op=userpins&n=" + pageSize() + "&u=" + Utils.urlEncode(username)));
+    appendToken(url);
     appendBookmark(url, bookmark);
     return url.toString();
   }
@@ -152,6 +163,7 @@ public final class PinterestApi {
     StringBuffer url =
         new StringBuffer(
             apiQuery("op=userboards&n=" + pageSize() + "&u=" + Utils.urlEncode(username)));
+    appendToken(url);
     appendBookmark(url, bookmark);
     return url.toString();
   }
@@ -174,6 +186,7 @@ public final class PinterestApi {
     if (boardId != null && boardId.length() > 0) {
       url.append("&bid=").append(Utils.urlEncode(boardId));
     }
+    appendToken(url);
     appendBookmark(url, bookmark);
     return url.toString();
   }
@@ -181,6 +194,13 @@ public final class PinterestApi {
   private static void appendBookmark(StringBuffer url, String bookmark) {
     if (bookmark != null && bookmark.length() > 0) {
       url.append("&bm=").append(Utils.urlEncode(bookmark));
+    }
+  }
+
+  private static void appendToken(StringBuffer url) {
+    String token = PinterestAccountsManager.getInstance().getActiveToken();
+    if (token != null && token.length() > 0) {
+      url.append("&t=").append(Utils.urlEncode(token));
     }
   }
 
