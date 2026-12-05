@@ -15,13 +15,16 @@ import midplay.util.Lang;
 /** Pinterest accounts stored on the device: switch the active one, add another or remove one. */
 public final class PinterestAccountsScreen extends BaseList {
   private final Vector accounts = new Vector();
+  private final Command viewProfileCommand;
   private final Command addCommand;
   private final Command removeCommand;
 
   public PinterestAccountsScreen(Navigator navigator) {
     super(Lang.tr("pinterest.accounts"), navigator);
+    viewProfileCommand = new Command(Lang.tr("pinterest.view_profile"), Command.SCREEN, 1);
     addCommand = new Command(Lang.tr("pinterest.add_account"), Command.SCREEN, 2);
     removeCommand = new Command(Lang.tr("pinterest.account_remove"), Command.SCREEN, 3);
+    addCommand(viewProfileCommand);
     addCommand(addCommand);
     addCommand(removeCommand);
     reload();
@@ -61,11 +64,29 @@ public final class PinterestAccountsScreen extends BaseList {
   }
 
   protected void handleCommand(Command c, Displayable d) {
-    if (c == addCommand) {
+    if (c == viewProfileCommand) {
+      openSelectedProfile();
+    } else if (c == addCommand) {
       navigator.forward(new PinterestLoginScreen(navigator));
     } else if (c == removeCommand) {
       removeSelected();
     }
+  }
+
+  private void openSelectedProfile() {
+    int index = getSelectedIndex();
+    if (index < 0 || index >= accounts.size()) {
+      return;
+    }
+    String[] row = (String[]) accounts.elementAt(index);
+    String user = row[PinterestAccountsManager.ACCOUNT_USER];
+    if (user == null || user.length() == 0) {
+      navigator.showAlert(Lang.tr("pinterest.account_unknown"), AlertType.INFO);
+      return;
+    }
+    PinterestAccountsManager.getInstance().setActive(row[PinterestAccountsManager.ACCOUNT_TOKEN]);
+    reload();
+    navigator.forward(new PinterestUserScreen(navigator, user));
   }
 
   private void removeSelected() {

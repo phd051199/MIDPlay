@@ -624,7 +624,8 @@
     "account_remove_confirm": "Remove {0} from this device?",
     "feed": "My feed",
     "feed_login_required": "Sign in to see your feed",
-    "session_expired": "Session expired. Sign in again."
+    "session_expired": "Session expired. Sign in again.",
+    "view_profile": "View profile"
   },
   "reddit": {
     "title": "Reddit",

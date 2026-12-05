@@ -624,7 +624,8 @@
     "account_remove_confirm": "Remover {0} deste aparelho?",
     "feed": "Meu feed",
     "feed_login_required": "Entre para ver seu feed",
-    "session_expired": "Sessão expirada. Entre de novo."
+    "session_expired": "Sessão expirada. Entre de novo.",
+    "view_profile": "Ver perfil"
   },
   "reddit": {
     "title": "Reddit",
