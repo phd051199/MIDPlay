@@ -229,23 +229,11 @@ public final class PinterestResultsScreen extends BaseList {
                     pins,
                     folderId,
                     new PinterestSaveHelper.Listener() {
-                      public void onFinished(
-                          int saved, int total, boolean online, boolean loginRequired) {
-                        if (loginRequired) {
-                          navigator.showAlert(
-                              Lang.tr("pinterest.session_expired"), AlertType.ERROR);
-                        } else if (online) {
-                          navigator.showAlert(
-                              saved > 0
-                                  ? Lang.tr("pinterest.saved_pin_online")
-                                  : Lang.tr("pinterest.online_save_error"),
-                              saved > 0 ? AlertType.CONFIRMATION : AlertType.ERROR);
-                        } else if (saved > 0) {
-                          navigator.showAlert(
-                              Lang.tr("pinterest.saved_pin"), AlertType.CONFIRMATION);
+                      public void onFinished(int saved, int total) {
+                        if (saved > 0) {
+                          navigator.showAlert(Lang.tr("pinterest.saved_pin"), AlertType.CONFIRMATION);
                         } else {
-                          String folder =
-                              PinterestFavoritesManager.getInstance().getFolderName(folderId);
+                          String folder = PinterestFavoritesManager.getInstance().getFolderName(folderId);
                           navigator.showAlert(
                               folder.length() == 0
                                   ? Lang.tr("pinterest.already_saved")

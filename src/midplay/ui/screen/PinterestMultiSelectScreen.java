@@ -163,27 +163,14 @@ public final class PinterestMultiSelectScreen extends BulkSelectList {
                     pins,
                     folderId,
                     new PinterestSaveHelper.Listener() {
-                      public void onFinished(
-                          int saved, int total, boolean online, boolean loginRequired) {
+                      public void onFinished(int saved, int total) {
                         int added = saved + saveBoards(boards);
                         if (onChanged != null) {
                           onChanged.run();
                         }
-                        if (loginRequired) {
-                          navigator.backAndShowAlert(
-                              Lang.tr("pinterest.session_expired"), AlertType.ERROR);
-                        } else if (online && saved == 0 && total > 0) {
-                          navigator.backAndShowAlert(
-                              Lang.tr("pinterest.online_save_error"), AlertType.ERROR);
-                        } else if (online) {
-                          navigator.backAndShowAlert(
-                              savedOfTotal(saved, total),
-                              AlertType.CONFIRMATION);
-                        } else {
-                          navigator.backAndShowAlert(
-                              Lang.tr("pinterest.saved_many", String.valueOf(added)),
-                              AlertType.CONFIRMATION);
-                        }
+                        navigator.backAndShowAlert(
+                            Lang.tr("pinterest.saved_many", String.valueOf(added)),
+                            AlertType.CONFIRMATION);
                       }
                     });
               }
@@ -202,10 +189,7 @@ public final class PinterestMultiSelectScreen extends BulkSelectList {
   }
 
   private static String savedOfTotal(int saved, int total) {
-    String msg = Lang.tr("pinterest.saved_many_online");
-    msg = midplay.util.Utils.replace(msg, "{0}", String.valueOf(saved));
-    msg = midplay.util.Utils.replace(msg, "{1}", String.valueOf(total));
-    return msg;
+    return Lang.tr("pinterest.saved_many", String.valueOf(saved));
   }
 
   // ---------------------------------------------------------------------------
@@ -301,32 +285,7 @@ public final class PinterestMultiSelectScreen extends BulkSelectList {
             Lang.tr("pinterest.move_to_folder"),
             new PinterestFolderPickerScreen.Listener() {
               public void onFolderSelected(String folderId) {
-                if (PinterestSaveHelper.isOnline(folderId)) {
-                  PinterestSaveHelper.save(
-                      navigator,
-                      pins,
-                      folderId,
-                      new PinterestSaveHelper.Listener() {
-                        public void onFinished(
-                            int saved, int total, boolean online, boolean loginRequired) {
-                          if (onChanged != null) {
-                            onChanged.run();
-                          }
-                          if (loginRequired) {
-                            navigator.backAndShowAlert(
-                                Lang.tr("pinterest.session_expired"), AlertType.ERROR);
-                          } else if (saved > 0) {
-                            navigator.backAndShowAlert(
-                                savedOfTotal(saved, total),
-                                AlertType.CONFIRMATION);
-                          } else {
-                            navigator.backAndShowAlert(
-                                Lang.tr("pinterest.online_save_error"), AlertType.ERROR);
-                          }
-                        }
-                      });
-                  return;
-                }
+
                 String[] ids = new String[pins.size()];
                 for (int i = 0; i < pins.size(); i++) {
                   ids[i] = ((String[]) pins.elementAt(i))[PinterestApi.PIN_ID];

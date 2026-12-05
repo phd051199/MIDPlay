@@ -199,29 +199,13 @@ public final class PinterestPinScreen extends BaseForm {
                     pins,
                     folderId,
                     new PinterestSaveHelper.Listener() {
-                      public void onFinished(
-                          int saved, int total, boolean online, boolean loginRequired) {
+                      public void onFinished(int saved, int total) {
                         updateSaveCommands();
-                        if (loginRequired) {
-                          navigator.showAlert(
-                              Lang.tr("pinterest.session_expired"), AlertType.ERROR);
-                        } else if (online) {
-                          navigator.showAlert(
-                              saved > 0
-                                  ? Lang.tr("pinterest.saved_pin_online")
-                                  : Lang.tr("pinterest.online_save_error"),
-                              saved > 0 ? AlertType.CONFIRMATION : AlertType.ERROR);
-                        } else if (saved > 0) {
-                          navigator.showAlert(
-                              Lang.tr("pinterest.saved_pin"), AlertType.CONFIRMATION);
+                        if (saved > 0) {
+                          navigator.showAlert(Lang.tr("pinterest.saved_pin"), AlertType.CONFIRMATION);
                         } else {
-                          String folder =
-                              PinterestFavoritesManager.getInstance().getFolderName(folderId);
-                          navigator.showAlert(
-                              folder.length() == 0
-                                  ? Lang.tr("pinterest.added_to_loose")
-                                  : Lang.tr("pinterest.added_to_folder", folder),
-                              AlertType.CONFIRMATION);
+                          String folder = PinterestFavoritesManager.getInstance().getFolderName(folderId);
+                          navigator.showAlert(Lang.tr("pinterest.already_in_folder", folder), AlertType.INFO);
                         }
                       }
                     });
