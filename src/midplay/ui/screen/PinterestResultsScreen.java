@@ -488,8 +488,9 @@ public final class PinterestResultsScreen extends BaseList {
     if (source == SOURCE_HOME
         && more.size() == 0
         && PinterestApi.parseAccount(text).length() == 0) {
-      PinterestAccountsManager.getInstance()
-          .removeAccount(PinterestAccountsManager.getInstance().getActiveToken());
+      String token = (sourceId != null && sourceId.length() > 0)
+          ? sourceId : PinterestAccountsManager.getInstance().getActiveToken();
+      PinterestAccountsManager.getInstance().removeAccount(token);
       hasMore = false;
       removeCommand(moreCommand);
       navigator.showAlert(Lang.tr("pinterest.session_expired"), AlertType.ERROR);
