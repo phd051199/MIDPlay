@@ -59,6 +59,7 @@ public class Navigator {
                 } else {
                   if (returnTo != null) {
                     navStack.push(returnTo);
+                    beforeAlert = null;
                   } else if (current instanceof Alert) {
                     if (beforeAlert != null) {
                       navStack.push(beforeAlert);

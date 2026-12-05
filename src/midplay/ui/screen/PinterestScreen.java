@@ -267,14 +267,15 @@ public final class PinterestScreen extends BaseForm {
                     new Runnable() {
                       public void run() {
                         loading = false;
-                        navigator.dismissAlert();
                         String error = PinterestApi.parseError(text);
                         if (error.length() > 0) {
+                          navigator.dismissAlert();
                           navigator.showAlert(error, AlertType.ERROR);
                           return;
                         }
                         java.util.Vector pins = PinterestApi.parsePins(text);
                         if (pins.size() == 0) {
+                          navigator.dismissAlert();
                           if (PinterestApi.parseAccount(text).length() == 0) {
                             PinterestAccountsManager.getInstance().removeAccount(token);
                             updateAccountUi();
@@ -293,7 +294,8 @@ public final class PinterestScreen extends BaseForm {
                                 "",
                                 Lang.tr("pinterest.feed"),
                                 pins,
-                                PinterestApi.parseBookmark(text)));
+                                PinterestApi.parseBookmark(text)),
+                            PinterestScreen.this);
                       }
                     });
               }
