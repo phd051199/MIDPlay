@@ -197,7 +197,8 @@ public final class RedditScreen extends BaseForm {
                                   "new",
                                   Lang.tr("reddit.results_posts", "r/" + sub),
                                   items,
-                                  RedditApi.parseBookmark(response)));
+                                  RedditApi.parseBookmark(response)),
+                              RedditScreen.this);
                         }
                       });
                 }
@@ -263,7 +264,8 @@ public final class RedditScreen extends BaseForm {
                                 "new",
                                 title,
                                 items,
-                                RedditApi.parseBookmark(response)));
+                                RedditApi.parseBookmark(response)),
+                            RedditScreen.this);
                       }
                     });
               }
@@ -322,7 +324,8 @@ public final class RedditScreen extends BaseForm {
                                 "",
                                 Lang.tr("reddit.results_users", query),
                                 items,
-                                RedditApi.parseBookmark(response)));
+                                RedditApi.parseBookmark(response)),
+                            RedditScreen.this);
                       }
                     });
               }
@@ -381,7 +384,8 @@ public final class RedditScreen extends BaseForm {
                                 "",
                                 Lang.tr("reddit.results_subreddits", query),
                                 items,
-                                RedditApi.parseBookmark(response)));
+                                RedditApi.parseBookmark(response)),
+                            RedditScreen.this);
                       }
                     });
               }
