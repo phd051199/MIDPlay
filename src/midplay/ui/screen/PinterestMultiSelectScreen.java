@@ -201,6 +201,13 @@ public final class PinterestMultiSelectScreen extends BulkSelectList {
     return added;
   }
 
+  private static String savedOfTotal(int saved, int total) {
+    String msg = Lang.tr("pinterest.saved_many_online");
+    msg = midplay.util.Utils.replace(msg, "{0}", String.valueOf(saved));
+    msg = midplay.util.Utils.replace(msg, "{1}", String.valueOf(total));
+    return msg;
+  }
+
   // ---------------------------------------------------------------------------
   // Download
   // ---------------------------------------------------------------------------

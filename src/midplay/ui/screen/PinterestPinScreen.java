@@ -191,7 +191,7 @@ public final class PinterestPinScreen extends BaseForm {
             navigator,
             Lang.tr("pinterest.save_to_folder"),
             new PinterestFolderPickerScreen.Listener() {
-              public void onFolderSelected(String folderId) {
+              public void onFolderSelected(final String folderId) {
                 Vector pins = new Vector();
                 pins.addElement(pin);
                 PinterestSaveHelper.save(
