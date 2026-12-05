@@ -48,10 +48,6 @@ public class SettingsManager {
   private static int currentRedditPostsPerPage;
   private static String currentRedditPath;
   private static int currentRedditAutoTranslate;
-  private static String currentBlueskyApiUrl;
-  private static String currentBlueskyImageProxy;
-  private static int currentBlueskyPostsPerPage;
-  private static String currentBlueskyPath;
   private static String currentYoutubeRegion;
   private static int currentEconomyMode;
   private static int currentAbLoopFeature;
@@ -690,63 +686,6 @@ public class SettingsManager {
     currentRedditAutoTranslate = value;
   }
 
-  public String getBlueskyApiUrl() {
-    if (currentBlueskyApiUrl == null || currentBlueskyApiUrl.length() == 0) {
-      currentBlueskyApiUrl = Configuration.DEFAULT_BLUESKY_API_URL;
-    }
-    return currentBlueskyApiUrl;
-  }
-
-  public void saveBlueskyApiUrl(String url) throws RecordStoreException {
-    String value = url == null ? "" : url.trim();
-    if (value.length() == 0) value = Configuration.DEFAULT_BLUESKY_API_URL;
-    saveSetting("blueskyApiUrl", value);
-    currentBlueskyApiUrl = value;
-  }
-
-  public String getBlueskyImageProxy() {
-    if (currentBlueskyImageProxy == null || currentBlueskyImageProxy.length() == 0) {
-      currentBlueskyImageProxy = Configuration.DEFAULT_BLUESKY_IMAGE_PROXY;
-    }
-    return currentBlueskyImageProxy;
-  }
-
-  public void saveBlueskyImageProxy(String url) throws RecordStoreException {
-    String value = url == null ? "" : url.trim();
-    if (value.length() == 0) value = Configuration.DEFAULT_BLUESKY_IMAGE_PROXY;
-    saveSetting("blueskyImageProxy", value);
-    currentBlueskyImageProxy = value;
-  }
-
-  public int getBlueskyPostsPerPage() {
-    if (currentBlueskyPostsPerPage < Configuration.BLUESKY_POSTS_PER_PAGE_MIN
-        || currentBlueskyPostsPerPage > Configuration.BLUESKY_POSTS_PER_PAGE_MAX) {
-      currentBlueskyPostsPerPage = Configuration.DEFAULT_BLUESKY_POSTS_PER_PAGE;
-    }
-    return currentBlueskyPostsPerPage;
-  }
-
-  public void saveBlueskyPostsPerPage(int count) throws RecordStoreException {
-    int value = count;
-    if (value < Configuration.BLUESKY_POSTS_PER_PAGE_MIN) value = Configuration.BLUESKY_POSTS_PER_PAGE_MIN;
-    else if (value > Configuration.BLUESKY_POSTS_PER_PAGE_MAX) value = Configuration.BLUESKY_POSTS_PER_PAGE_MAX;
-    saveSetting("blueskyPostsPerPage", value);
-    currentBlueskyPostsPerPage = value;
-  }
-
-  public String getBlueskyPath() {
-    if (currentBlueskyPath == null || currentBlueskyPath.length() == 0) {
-      currentBlueskyPath = Configuration.DEFAULT_BLUESKY_PATH;
-    }
-    return currentBlueskyPath;
-  }
-
-  public void saveBlueskyPath(String path) throws RecordStoreException {
-    String value = path == null ? "" : path.trim();
-    if (value.length() == 0) value = Configuration.DEFAULT_BLUESKY_PATH;
-    saveSetting("blueskyPath", value);
-    currentBlueskyPath = value;
-  }
 
   /** Country code used by the S60Tube search API; empty uses the site default. */
   public String getYoutubeRegion() {

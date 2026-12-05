@@ -69,8 +69,9 @@ public class MenuManager {
     removeMenuItem("menu.rss");
     // The listening statistics screen was removed from the app.
     removeMenuItem("menu.stats");
+    // Bluesky was removed.
+    removeMenuItem("menu.bluesky");
     boolean hadReddit = hasMenuItem(Configuration.MENU_REDDIT);
-    boolean hadBluesky = hasMenuItem(Configuration.MENU_BLUESKY);
     boolean hadYoutube = hasMenuItem(Configuration.MENU_YOUTUBE);
     boolean hadDiscord = hasMenuItem(Configuration.MENU_DISCORD);
     boolean hadDiscofi = hasMenuItem(Configuration.MENU_DISCOFI);
@@ -81,13 +82,9 @@ public class MenuManager {
     if (!hadReddit) {
       insertAfterAnchor(Configuration.MENU_REDDIT, Configuration.MENU_PINTEREST);
     }
-    // Bluesky follows Reddit on the first run after the update.
-    if (!hadBluesky) {
-      insertAfterAnchor(Configuration.MENU_BLUESKY, Configuration.MENU_REDDIT);
-    }
-    // YouTube follows Bluesky/Reddit on the first run after the update.
+    // YouTube follows Reddit on the first run after the update.
     if (!hadYoutube) {
-      insertAfterAnchor(Configuration.MENU_YOUTUBE, hasMenuItem(Configuration.MENU_BLUESKY) ? Configuration.MENU_BLUESKY : Configuration.MENU_REDDIT);
+      insertAfterAnchor(Configuration.MENU_YOUTUBE, Configuration.MENU_REDDIT);
     }
     // Discord follows GitHub on the first run after the update.
     if (!hadDiscord) {
@@ -193,14 +190,13 @@ public class MenuManager {
     defaultConfig.add(createMenuItem(Configuration.MENU_WATTPAD, 12, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_PINTEREST, 13, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_REDDIT, 14, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_BLUESKY, 15, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_YOUTUBE, 16, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_SETTINGS, 17, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_GITHUB, 18, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_DISCORD, 19, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_DISCOFI, 20, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_OPENTTY, 21, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_ABOUT, 22, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_YOUTUBE, 15, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_SETTINGS, 16, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_GITHUB, 17, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_DISCORD, 18, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_DISCOFI, 19, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_OPENTTY, 20, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_ABOUT, 21, true));
     return defaultConfig;
   }
 

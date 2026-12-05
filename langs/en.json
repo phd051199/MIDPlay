@@ -105,8 +105,7 @@
     "reddit": "Reddit",
     "youtube": "YouTube",
     "discord": "Discord",
-    "discofi": "Discofi",
-    "bluesky": "Bluesky"
+    "discofi": "Discofi"
   },
   "mpgram": {
     "send_note": "Send note",
@@ -396,8 +395,7 @@
     "wattpad_page_chars": "Characters per page",
     "wattpad_language": "Search language",
     "wattpad_path": "Wattpad folder",
-    "ab_loop": "Enable A/B loop feature",
-    "group_bluesky": "Bluesky"
+    "ab_loop": "Enable A/B loop feature"
   },
   "status": {
     "error": "An error occurred",
@@ -1031,42 +1029,6 @@
   "pinterest.saved_many_online": "Saved to Pinterest: {0}/{1}",
   "pinterest.online_save_error": "Could not save to Pinterest",
   "pinterest.feed_login_required": "Sign in to use this feature",
-  "bluesky": {
-    "title": "Bluesky",
-    "search.users": "Users",
-    "search.posts": "Posts",
-    "users": "Users",
-    "posts": "Posts",
-    "timeline": "Timeline",
-    "post_action": "New post",
-    "post_text": "What's happening?",
-    "post_title": "Post",
-    "my_profile": "My profile",
-    "open_profile": "Open profile",
-    "save_post": "Save post",
-    "saved": "Saved",
-    "favorites": "Saved posts",
-    "settings_title": "Bluesky settings",
-    "login_title": "Bluesky login",
-    "handle_or_email": "Handle or email",
-    "app_password": "App password",
-    "login_required": "Sign in to your Bluesky account first",
-    "like": "Like / Unlike",
-    "repost": "Repost / Undo repost",
-    "liked": "Liked",
-    "unliked": "Like removed",
-    "reposted": "Reposted",
-    "unreposted": "Repost removed",
-    "posted": "Post published",
-    "deleted": "Post deleted",
-    "edit_profile": "Edit profile",
-    "display_name": "Display name",
-    "description": "Bio",
-    "likes": "Likes",
-    "reposts": "Reposts",
-    "replies": "Replies",
-    "select_post": "Select a post"
-  },
   "common": {
     "required": "This field is required"
   }

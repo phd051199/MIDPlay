@@ -50,7 +50,6 @@ import midplay.ui.screen.NotesScreen;
 import midplay.ui.screen.TasksScreen;
 import midplay.ui.screen.PinterestScreen;
 import midplay.ui.screen.RedditScreen;
-import midplay.ui.screen.BlueskyScreen;
 import midplay.ui.screen.WattpadScreen;
 import midplay.ui.screen.YoutubeScreen;
 import midplay.ui.screen.TeleprompterScreen;
@@ -151,7 +150,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     registerMenuAction(Configuration.MENU_WATTPAD);
     registerMenuAction(Configuration.MENU_PINTEREST);
     registerMenuAction(Configuration.MENU_REDDIT);
-    registerMenuAction(Configuration.MENU_BLUESKY);
     registerMenuAction(Configuration.MENU_YOUTUBE);
     registerMenuAction(Configuration.MENU_TELEPROMPTER);
   }
@@ -464,8 +462,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
       goToPinterestScreen();
     } else if (Configuration.MENU_REDDIT.equals(key)) {
       goToRedditScreen();
-    } else if (Configuration.MENU_BLUESKY.equals(key)) {
-      goToBlueskyScreen();
     } else if (Configuration.MENU_YOUTUBE.equals(key)) {
       goToYoutubeScreen();
     } else if (Configuration.MENU_MPGRAM.equals(key)) {
@@ -906,10 +902,6 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
 
   private void goToRedditScreen() {
     navigator.forward(new RedditScreen(navigator));
-  }
-
-  private void goToBlueskyScreen() {
-    navigator.forward(new BlueskyScreen(navigator));
   }
 
   private void goToYoutubeScreen() {
