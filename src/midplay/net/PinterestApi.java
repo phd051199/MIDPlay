@@ -168,6 +168,68 @@ public final class PinterestApi {
     return url.toString();
   }
 
+  /** True when a Pinterest account is selected on this device. */
+  public static boolean hasSession() {
+    String token = PinterestAccountsManager.getInstance().getActiveToken();
+    return token != null && token.length() > 0;
+  }
+
+  /** Boards owned by the logged-in account (used by the save picker and board manager). */
+  public static String myBoardsUrl(String bookmark) {
+    StringBuffer url =
+        new StringBuffer(apiQuery("op=myboards&n=" + pageSize()));
+    appendToken(url);
+    appendBookmark(url, bookmark);
+    return url.toString();
+  }
+
+  /** Saves (repins) an existing pin into a real Pinterest board. */
+  public static String boardSaveUrl(String boardId, String pinId) {
+    StringBuffer url =
+        new StringBuffer(
+            apiQuery(
+                "op=boardsave&board_id="
+                    + Utils.urlEncode(boardId)
+                    + "&pin_id="
+                    + Utils.urlEncode(pinId)));
+    appendToken(url);
+    return url.toString();
+  }
+
+  public static String boardCreateUrl(String name, String description, String privacy) {
+    StringBuffer url =
+        new StringBuffer(
+            apiQuery(
+                "op=boardcreate&name="
+                    + Utils.urlEncode(name)
+                    + "&description="
+                    + Utils.urlEncode(description)
+                    + "&privacy="
+                    + Utils.urlEncode(privacy)));
+    appendToken(url);
+    return url.toString();
+  }
+
+  /** Renames a real board; description/privacy are left untouched by the proxy. */
+  public static String boardRenameUrl(String boardId, String name) {
+    StringBuffer url =
+        new StringBuffer(
+            apiQuery(
+                "op=boardedit&board_id="
+                    + Utils.urlEncode(boardId)
+                    + "&name="
+                    + Utils.urlEncode(name)));
+    appendToken(url);
+    return url.toString();
+  }
+
+  public static String boardDeleteUrl(String boardId) {
+    StringBuffer url =
+        new StringBuffer(apiQuery("op=boarddelete&board_id=" + Utils.urlEncode(boardId)));
+    appendToken(url);
+    return url.toString();
+  }
+
   public static String boardPinsUrl(String username, String slug, String bookmark) {
     return boardPinsUrl(username, slug, "", bookmark);
   }

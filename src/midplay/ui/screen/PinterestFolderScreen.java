@@ -208,15 +208,38 @@ public final class PinterestFolderScreen extends BaseList {
             navigator,
             Lang.tr("pinterest.move_to_folder"),
             new PinterestFolderPickerScreen.Listener() {
-              public void onFolderSelected(String target) {
+              public void onFolderSelected(final String target) {
                 if (target != null && target.equals(folderId)) {
+                  return;
+                }
+                if (PinterestSaveHelper.isOnline(target)) {
+                  Vector pins = new Vector();
+                  pins.addElement(item);
+                  PinterestSaveHelper.save(
+                      navigator,
+                      pins,
+                      target,
+                      new PinterestSaveHelper.Listener() {
+                        public void onFinished(
+                            int saved, int total, boolean online, boolean loginRequired) {
+                          if (loginRequired) {
+                            navigator.showAlert(
+                                Lang.tr("pinterest.session_expired"), AlertType.ERROR);
+                          } else if (saved > 0) {
+                            navigator.showAlert(
+                                Lang.tr("pinterest.saved_pin_online"), AlertType.CONFIRMATION);
+                          } else {
+                            navigator.showAlert(
+                                Lang.tr("pinterest.online_save_error"), AlertType.ERROR);
+                          }
+                        }
+                      });
                   return;
                 }
                 PinterestFavoritesManager.getInstance()
                     .setPinFolder(item[PinterestApi.PIN_ID], target);
                 reload();
-                navigator.showAlert(
-                    Lang.tr("pinterest.moved_one"), AlertType.CONFIRMATION);
+                navigator.showAlert(Lang.tr("pinterest.moved_one"), AlertType.CONFIRMATION);
               }
             }));
   }

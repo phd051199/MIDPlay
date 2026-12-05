@@ -192,21 +192,39 @@ public final class PinterestPinScreen extends BaseForm {
             Lang.tr("pinterest.save_to_folder"),
             new PinterestFolderPickerScreen.Listener() {
               public void onFolderSelected(String folderId) {
-                int result = PinterestFavoritesManager.getInstance().savePin(pin, folderId);
-                updateSaveCommands();
-                if (result == PinterestFavoritesManager.ALREADY_EXISTS) {
-                  // The pin was already saved; it may have been moved into the chosen folder.
-                  String folder = PinterestFavoritesManager.getInstance().getFolderName(folderId);
-                  navigator.showAlert(
-                      folder.length() == 0
-                          ? Lang.tr("pinterest.added_to_loose")
-                          : Lang.tr("pinterest.added_to_folder", folder),
-                      AlertType.CONFIRMATION);
-                } else if (result == PinterestFavoritesManager.SUCCESS) {
-                  navigator.showAlert(Lang.tr("pinterest.saved_pin"), AlertType.CONFIRMATION);
-                } else {
-                  navigator.showAlert(Lang.tr("pinterest.save_error"), AlertType.ERROR);
-                }
+                Vector pins = new Vector();
+                pins.addElement(pin);
+                PinterestSaveHelper.save(
+                    navigator,
+                    pins,
+                    folderId,
+                    new PinterestSaveHelper.Listener() {
+                      public void onFinished(
+                          int saved, int total, boolean online, boolean loginRequired) {
+                        updateSaveCommands();
+                        if (loginRequired) {
+                          navigator.showAlert(
+                              Lang.tr("pinterest.session_expired"), AlertType.ERROR);
+                        } else if (online) {
+                          navigator.showAlert(
+                              saved > 0
+                                  ? Lang.tr("pinterest.saved_pin_online")
+                                  : Lang.tr("pinterest.online_save_error"),
+                              saved > 0 ? AlertType.CONFIRMATION : AlertType.ERROR);
+                        } else if (saved > 0) {
+                          navigator.showAlert(
+                              Lang.tr("pinterest.saved_pin"), AlertType.CONFIRMATION);
+                        } else {
+                          String folder =
+                              PinterestFavoritesManager.getInstance().getFolderName(folderId);
+                          navigator.showAlert(
+                              folder.length() == 0
+                                  ? Lang.tr("pinterest.added_to_loose")
+                                  : Lang.tr("pinterest.added_to_folder", folder),
+                              AlertType.CONFIRMATION);
+                        }
+                      }
+                    });
               }
             }));
   }

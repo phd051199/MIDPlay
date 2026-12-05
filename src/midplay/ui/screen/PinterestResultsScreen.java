@@ -201,25 +201,61 @@ public final class PinterestResultsScreen extends BaseList {
   }
 
   private void saveSelected() {
-    String[] item = selectedItem();
+    final String[] item = selectedItem();
     if (item == null) {
       return;
     }
-    int result;
     if (isBoards()) {
-      result = PinterestFavoritesManager.getInstance().saveBoard(item);
-    } else {
-      result = PinterestFavoritesManager.getInstance().savePin(item);
+      int result = PinterestFavoritesManager.getInstance().saveBoard(item);
+      if (result == PinterestFavoritesManager.ALREADY_EXISTS) {
+        navigator.showAlert(Lang.tr("pinterest.already_saved"), AlertType.INFO);
+      } else if (result == PinterestFavoritesManager.SUCCESS) {
+        navigator.showAlert(Lang.tr("pinterest.saved_board"), AlertType.CONFIRMATION);
+      } else {
+        navigator.showAlert(Lang.tr("pinterest.save_error"), AlertType.ERROR);
+      }
+      return;
     }
-    if (result == PinterestFavoritesManager.ALREADY_EXISTS) {
-      navigator.showAlert(Lang.tr("pinterest.already_saved"), AlertType.INFO);
-    } else if (result == PinterestFavoritesManager.SUCCESS) {
-      navigator.showAlert(
-          Lang.tr(isBoards() ? "pinterest.saved_board" : "pinterest.saved_pin"),
-          AlertType.CONFIRMATION);
-    } else {
-      navigator.showAlert(Lang.tr("pinterest.save_error"), AlertType.ERROR);
-    }
+    navigator.forward(
+        new PinterestFolderPickerScreen(
+            navigator,
+            Lang.tr("pinterest.save_to_folder"),
+            new PinterestFolderPickerScreen.Listener() {
+              public void onFolderSelected(final String folderId) {
+                Vector pins = new Vector();
+                pins.addElement(item);
+                PinterestSaveHelper.save(
+                    navigator,
+                    pins,
+                    folderId,
+                    new PinterestSaveHelper.Listener() {
+                      public void onFinished(
+                          int saved, int total, boolean online, boolean loginRequired) {
+                        if (loginRequired) {
+                          navigator.showAlert(
+                              Lang.tr("pinterest.session_expired"), AlertType.ERROR);
+                        } else if (online) {
+                          navigator.showAlert(
+                              saved > 0
+                                  ? Lang.tr("pinterest.saved_pin_online")
+                                  : Lang.tr("pinterest.online_save_error"),
+                              saved > 0 ? AlertType.CONFIRMATION : AlertType.ERROR);
+                        } else if (saved > 0) {
+                          navigator.showAlert(
+                              Lang.tr("pinterest.saved_pin"), AlertType.CONFIRMATION);
+                        } else {
+                          String folder =
+                              PinterestFavoritesManager.getInstance().getFolderName(folderId);
+                          navigator.showAlert(
+                              folder.length() == 0
+                                  ? Lang.tr("pinterest.already_saved")
+                                  : Lang.tr("pinterest.added_to_folder", folder),
+                              folder.length() == 0 ? AlertType.INFO : AlertType.CONFIRMATION);
+                        }
+                      }
+                    });
+              }
+            }));
   }
 
   private void shareSelected() {

@@ -97,7 +97,9 @@ public class Lang {
     "teleprompter.edit", "teleprompter.save", "teleprompter.clear", "teleprompter.empty", "teleprompter.edit_title", "teleprompter.open", "youtube.title", "youtube.search_field", "youtube.loading", "youtube.empty",
     "youtube.results", "youtube.more", "youtube.end", "youtube.channel", "youtube.duration", "youtube.stats", "youtube.link", "youtube.play", "youtube.download", "youtube.save",
     "youtube.remove_saved", "youtube.saved", "youtube.already_saved", "youtube.removed_saved", "youtube.save_error", "youtube.share", "youtube.open_browser", "youtube.browser_error", "youtube.favorites", "youtube.favorites_empty",
-    "youtube.clear_all", "youtube.clear_confirm", "youtube.open", "youtube.remove", "youtube.settings_title", "youtube.region", "youtube.region_auto"
+    "youtube.clear_all", "youtube.clear_confirm", "youtube.open", "youtube.remove", "youtube.settings_title", "youtube.region", "youtube.region_auto", "pinterest.new_board", "pinterest.board_name", "pinterest.board_description",
+    "pinterest.board_name_required", "pinterest.board_created", "pinterest.board_renamed", "pinterest.board_deleted", "pinterest.rename_board", "pinterest.delete_board", "pinterest.delete_board_confirm", "pinterest.my_boards", "pinterest.my_boards_empty", "pinterest.online_board",
+    "pinterest.saving_online", "pinterest.saved_pin_online", "pinterest.saved_many_online", "pinterest.online_save_error"
   };
 
   private static class EN {
@@ -204,7 +206,7 @@ public class Lang {
       "Could not start sign-in", "Open the Pinterest app and scan this code", "Waiting for confirmation...", "Code scanned. Confirm on your phone.", "Code expired. Request a new one.",
       "Signed in as {0}", "Sign out", "Sign out of {0}?", "Account", "Not signed in",
       "Pinterest account", "Accounts", "No accounts saved", "Add account", "(active)",
-      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to see your feed",
+      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to use this feature",
       "Session expired. Sign in again.", "View profile", "Reddit", "Search Reddit", "Subreddits",
       "Users", "Posts", "Loading Reddit...", "Loading comments...", "Nothing found",
       "Subreddits: {0}", "Users: {0}", "Posts: {0}", "Search: {0}", "Posts by {0}",
@@ -277,7 +279,10 @@ public class Lang {
       "Remove from favorites", "Added to favorites", "Already in favorites", "Removed from favorites", "Failed to save favorite",
       "Share", "Open in browser", "Could not open the browser", "YouTube favorites", "No favorite videos yet",
       "Clear favorites", "Clear all YouTube favorites?", "Open", "Remove", "YouTube settings",
-      "Search country", "Automatic (site default)"
+      "Search country", "Automatic (site default)", "New board", "Board name", "Description (optional)",
+      "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
+      "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest"
     };
   }
 
@@ -385,7 +390,7 @@ public class Lang {
       "Could not start sign-in", "Open the Pinterest app and scan this code", "Waiting for confirmation...", "Code scanned. Confirm on your phone.", "Code expired. Request a new one.",
       "Signed in as {0}", "Sign out", "Sign out of {0}?", "Account", "Not signed in",
       "Pinterest account", "Accounts", "No accounts saved", "Add account", "(active)",
-      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to see your feed",
+      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to use this feature",
       "Session expired. Sign in again.", "View profile", "Reddit", "חיפוש ב-Reddit", "סאברידיטים",
       "משתמשים", "פוסטים", "טוען Reddit...", "טוען תגובות...", "לא נמצא דבר",
       "סאברידיטים: {0}", "משתמשים: {0}", "פוסטים: {0}", "חיפוש: {0}", "פוסטים מאת {0}",
@@ -458,7 +463,10 @@ public class Lang {
       "הסר מהמועדפים", "נוסף למועדפים", "כבר במועדפים", "הוסר מהמועדפים", "שמירת המועדף נכשלה",
       "שתף", "פתח בדפדפן", "לא ניתן לפתוח את הדפדפן", "מועדפי יוטיוב", "אין עדיין סרטונים מועדפים",
       "נקה מועדפים", "לנקות את כל מועדפי יוטיוב?", "פתח", "הסר", "הגדרות YouTube",
-      "מדינת החיפוש", "אוטומטי (ברירת מחדל של האתר)"
+      "מדינת החיפוש", "אוטומטי (ברירת מחדל של האתר)", "New board", "Board name", "Description (optional)",
+      "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
+      "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest"
     };
   }
 
@@ -566,7 +574,7 @@ public class Lang {
       "Could not start sign-in", "Open the Pinterest app and scan this code", "Waiting for confirmation...", "Code scanned. Confirm on your phone.", "Code expired. Request a new one.",
       "Signed in as {0}", "Sign out", "Sign out of {0}?", "Account", "Not signed in",
       "Pinterest account", "Accounts", "No accounts saved", "Add account", "(active)",
-      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to see your feed",
+      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to use this feature",
       "Session expired. Sign in again.", "View profile", "Reddit", "Szukaj w Reddit", "Subreddity",
       "Użytkownicy", "Posty", "Ładowanie Reddit...", "Ładowanie komentarzy...", "Nic nie znaleziono",
       "Subreddity: {0}", "Użytkownicy: {0}", "Posty: {0}", "Szukaj: {0}", "Posty użytkownika {0}",
@@ -639,7 +647,10 @@ public class Lang {
       "Usuń z ulubionych", "Dodano do ulubionych", "Już w ulubionych", "Usunięto z ulubionych", "Nie udało się zapisać ulubionego",
       "Udostępnij", "Otwórz w przeglądarce", "Nie można otworzyć przeglądarki", "Ulubione YouTube", "Brak ulubionych filmów",
       "Wyczyść ulubione", "Wyczyścić wszystkie ulubione YouTube?", "Otwórz", "Usuń", "Ustawienia YouTube",
-      "Kraj wyszukiwania", "Automatycznie (domyślne ustawienie witryny)"
+      "Kraj wyszukiwania", "Automatycznie (domyślne ustawienie witryny)", "New board", "Board name", "Description (optional)",
+      "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
+      "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest"
     };
   }
 
@@ -747,7 +758,7 @@ public class Lang {
       "Não foi possível iniciar a entrada", "Abra o app do Pinterest e escaneie este código", "Aguardando confirmação...", "Código escaneado. Confirme no seu celular.", "Código expirado. Peça um novo.",
       "Conectado como {0}", "Sair", "Sair de {0}?", "Conta", "Sem conta",
       "Conta do Pinterest", "Contas", "Nenhuma conta salva", "Adicionar conta", "(ativa)",
-      "Usando {0}", "Remover conta", "Remover {0} deste aparelho?", "Meu feed", "Entre para ver seu feed",
+      "Usando {0}", "Remover conta", "Remover {0} deste aparelho?", "Meu feed", "Entre para usar esta função",
       "Sessão expirada. Entre de novo.", "Ver perfil", "Reddit", "Pesquisar no Reddit", "Subreddits",
       "Usuários", "Posts", "Carregando Reddit...", "Carregando comentários...", "Nada encontrado",
       "Subreddits: {0}", "Usuários: {0}", "Posts: {0}", "Pesquisa: {0}", "Posts de {0}",
@@ -820,7 +831,10 @@ public class Lang {
       "Remover dos favoritos", "Adicionado aos favoritos", "Já está nos favoritos", "Removido dos favoritos", "Falha ao salvar favorito",
       "Compartilhar", "Abrir no navegador", "Não foi possível abrir o navegador", "Favoritos do YouTube", "Nenhum vídeo favorito ainda",
       "Limpar favoritos", "Limpar todos os favoritos do YouTube?", "Abrir", "Remover", "Configurações do YouTube",
-      "País da busca", "Automático (padrão do site)"
+      "País da busca", "Automático (padrão do site)", "Novo board", "Nome do board", "Descrição (opcional)",
+      "Digite um nome para o board", "Board criado", "Board renomeado", "Board excluído", "Renomear board",
+      "Excluir board", "Excluir o board \"{0}\" do Pinterest?", "Meus boards", "Nenhum board encontrado", "Pinterest: {0}",
+      "Salvando no Pinterest...", "Pin salvo no board do Pinterest", "Salvos no Pinterest: {0}/{1}", "Não foi possível salvar no Pinterest"
     };
   }
 
@@ -928,7 +942,7 @@ public class Lang {
       "Could not start sign-in", "Open the Pinterest app and scan this code", "Waiting for confirmation...", "Code scanned. Confirm on your phone.", "Code expired. Request a new one.",
       "Signed in as {0}", "Sign out", "Sign out of {0}?", "Account", "Not signed in",
       "Pinterest account", "Accounts", "No accounts saved", "Add account", "(active)",
-      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to see your feed",
+      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to use this feature",
       "Session expired. Sign in again.", "View profile", "Reddit", "Reddit'te ara", "Subredditler",
       "Kullanıcılar", "Gönderiler", "Reddit yükleniyor...", "Yorumlar yükleniyor...", "Hiçbir şey bulunamadı",
       "Subredditler: {0}", "Kullanıcılar: {0}", "Gönderiler: {0}", "Arama: {0}", "{0} gönderileri",
@@ -1001,7 +1015,10 @@ public class Lang {
       "Favorilerden çıkar", "Favorilere eklendi", "Zaten favorilerde", "Favorilerden çıkarıldı", "Favori kaydedilemedi",
       "Paylaş", "Tarayıcıda aç", "Tarayıcı açılamadı", "YouTube favorileri", "Henüz favori video yok",
       "Favorileri temizle", "Tüm YouTube favorileri temizlensin mi?", "Aç", "Kaldır", "YouTube ayarları",
-      "Arama ülkesi", "Otomatik (site varsayılanı)"
+      "Arama ülkesi", "Otomatik (site varsayılanı)", "New board", "Board name", "Description (optional)",
+      "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
+      "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest"
     };
   }
 
@@ -1109,7 +1126,7 @@ public class Lang {
       "Could not start sign-in", "Open the Pinterest app and scan this code", "Waiting for confirmation...", "Code scanned. Confirm on your phone.", "Code expired. Request a new one.",
       "Signed in as {0}", "Sign out", "Sign out of {0}?", "Account", "Not signed in",
       "Pinterest account", "Accounts", "No accounts saved", "Add account", "(active)",
-      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to see your feed",
+      "Using {0}", "Remove account", "Remove {0} from this device?", "My feed", "Sign in to use this feature",
       "Session expired. Sign in again.", "View profile", "Reddit", "Tìm trên Reddit", "Subreddit",
       "Người dùng", "Bài viết", "Đang tải Reddit...", "Đang tải bình luận...", "Không tìm thấy gì",
       "Subreddit: {0}", "Người dùng: {0}", "Bài viết: {0}", "Tìm kiếm: {0}", "Bài viết của {0}",
@@ -1182,7 +1199,10 @@ public class Lang {
       "Xóa khỏi yêu thích", "Đã thêm vào yêu thích", "Đã có trong yêu thích", "Đã xóa khỏi yêu thích", "Không lưu được yêu thích",
       "Chia sẻ", "Mở trong trình duyệt", "Không mở được trình duyệt", "Video yêu thích YouTube", "Chưa có video yêu thích",
       "Xóa tất cả yêu thích", "Xóa tất cả video yêu thích YouTube?", "Mở", "Xóa", "Cài đặt YouTube",
-      "Quốc gia tìm kiếm", "Tự động (mặc định của trang)"
+      "Quốc gia tìm kiếm", "Tự động (mặc định của trang)", "New board", "Board name", "Description (optional)",
+      "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
+      "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
+      "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest"
     };
   }
 

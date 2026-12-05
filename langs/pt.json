@@ -1010,5 +1010,23 @@
     "settings_title": "Configurações do YouTube",
     "region": "País da busca",
     "region_auto": "Automático (padrão do site)"
-  }
+  },
+  "pinterest.new_board": "Novo board",
+  "pinterest.board_name": "Nome do board",
+  "pinterest.board_description": "Descrição (opcional)",
+  "pinterest.board_name_required": "Digite um nome para o board",
+  "pinterest.board_created": "Board criado",
+  "pinterest.board_renamed": "Board renomeado",
+  "pinterest.board_deleted": "Board excluído",
+  "pinterest.rename_board": "Renomear board",
+  "pinterest.delete_board": "Excluir board",
+  "pinterest.delete_board_confirm": "Excluir o board \"{0}\" do Pinterest?",
+  "pinterest.my_boards": "Meus boards",
+  "pinterest.my_boards_empty": "Nenhum board encontrado",
+  "pinterest.online_board": "Pinterest: {0}",
+  "pinterest.saving_online": "Salvando no Pinterest...",
+  "pinterest.saved_pin_online": "Pin salvo no board do Pinterest",
+  "pinterest.saved_many_online": "Salvos no Pinterest: {0}/{1}",
+  "pinterest.online_save_error": "Não foi possível salvar no Pinterest",
+  "pinterest.feed_login_required": "Entre para usar esta função"
 }

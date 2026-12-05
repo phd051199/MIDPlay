@@ -158,14 +158,34 @@ public final class PinterestMultiSelectScreen extends BulkSelectList {
             Lang.tr("pinterest.save_to_folder"),
             new PinterestFolderPickerScreen.Listener() {
               public void onFolderSelected(String folderId) {
-                int added = PinterestFavoritesManager.getInstance().savePins(pins, folderId);
-                added += saveBoards(boards);
-                if (onChanged != null) {
-                  onChanged.run();
-                }
-                navigator.backAndShowAlert(
-                    Lang.tr("pinterest.saved_many", String.valueOf(added)),
-                    AlertType.CONFIRMATION);
+                PinterestSaveHelper.save(
+                    navigator,
+                    pins,
+                    folderId,
+                    new PinterestSaveHelper.Listener() {
+                      public void onFinished(
+                          int saved, int total, boolean online, boolean loginRequired) {
+                        int added = saved + saveBoards(boards);
+                        if (onChanged != null) {
+                          onChanged.run();
+                        }
+                        if (loginRequired) {
+                          navigator.backAndShowAlert(
+                              Lang.tr("pinterest.session_expired"), AlertType.ERROR);
+                        } else if (online && saved == 0 && total > 0) {
+                          navigator.backAndShowAlert(
+                              Lang.tr("pinterest.online_save_error"), AlertType.ERROR);
+                        } else if (online) {
+                          navigator.backAndShowAlert(
+                              savedOfTotal(saved, total),
+                              AlertType.CONFIRMATION);
+                        } else {
+                          navigator.backAndShowAlert(
+                              Lang.tr("pinterest.saved_many", String.valueOf(added)),
+                              AlertType.CONFIRMATION);
+                        }
+                      }
+                    });
               }
             }));
   }
@@ -274,6 +294,32 @@ public final class PinterestMultiSelectScreen extends BulkSelectList {
             Lang.tr("pinterest.move_to_folder"),
             new PinterestFolderPickerScreen.Listener() {
               public void onFolderSelected(String folderId) {
+                if (PinterestSaveHelper.isOnline(folderId)) {
+                  PinterestSaveHelper.save(
+                      navigator,
+                      pins,
+                      folderId,
+                      new PinterestSaveHelper.Listener() {
+                        public void onFinished(
+                            int saved, int total, boolean online, boolean loginRequired) {
+                          if (onChanged != null) {
+                            onChanged.run();
+                          }
+                          if (loginRequired) {
+                            navigator.backAndShowAlert(
+                                Lang.tr("pinterest.session_expired"), AlertType.ERROR);
+                          } else if (saved > 0) {
+                            navigator.backAndShowAlert(
+                                savedOfTotal(saved, total),
+                                AlertType.CONFIRMATION);
+                          } else {
+                            navigator.backAndShowAlert(
+                                Lang.tr("pinterest.online_save_error"), AlertType.ERROR);
+                          }
+                        }
+                      });
+                  return;
+                }
                 String[] ids = new String[pins.size()];
                 for (int i = 0; i < pins.size(); i++) {
                   ids[i] = ((String[]) pins.elementAt(i))[PinterestApi.PIN_ID];

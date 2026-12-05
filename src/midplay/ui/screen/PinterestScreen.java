@@ -30,6 +30,7 @@ public final class PinterestScreen extends BaseForm {
   private final Command settingsCommand;
   private final Command feedCommand;
   private final Command accountsCommand;
+  private final Command myBoardsCommand;
   private final Command loginCommand;
   private final Command logoutCommand;
   private final Command useHistory;
@@ -60,6 +61,7 @@ public final class PinterestScreen extends BaseForm {
     settingsCommand = new Command(Lang.tr("pinterest.settings_title"), Command.SCREEN, 5);
     feedCommand = new Command(Lang.tr("pinterest.feed"), Command.SCREEN, 2);
     accountsCommand = new Command(Lang.tr("pinterest.accounts"), Command.SCREEN, 3);
+    myBoardsCommand = new Command(Lang.tr("pinterest.my_boards"), Command.SCREEN, 4);
     loginCommand = new Command(Lang.tr("pinterest.login"), Command.SCREEN, 3);
     logoutCommand = new Command(Lang.tr("pinterest.logout"), Command.SCREEN, 8);
     useHistory = new Command(Lang.tr("open_uri.use"), Command.SCREEN, 6);
@@ -67,6 +69,7 @@ public final class PinterestScreen extends BaseForm {
     addCommand(Commands.ok());
     addCommand(feedCommand);
     addCommand(accountsCommand);
+    addCommand(myBoardsCommand);
     addCommand(favoritesCommand);
     addCommand(settingsCommand);
     addCommand(useHistory);
@@ -89,6 +92,12 @@ public final class PinterestScreen extends BaseForm {
       openFeed();
     } else if (c == accountsCommand) {
       navigator.forward(new PinterestAccountsScreen(navigator));
+    } else if (c == myBoardsCommand) {
+      if (!PinterestApi.hasSession()) {
+        navigator.showAlert(Lang.tr("pinterest.feed_login_required"), AlertType.INFO);
+        return;
+      }
+      navigator.forward(new PinterestBoardsScreen(navigator));
     } else if (c == loginCommand) {
       navigator.forward(new PinterestLoginScreen(navigator));
     } else if (c == logoutCommand) {
@@ -233,10 +242,12 @@ public final class PinterestScreen extends BaseForm {
     String token = PinterestAccountsManager.getInstance().getActiveToken();
     if (token == null || token.length() == 0) {
       removeCommand(logoutCommand);
+      removeCommand(myBoardsCommand);
       addCommand(loginCommand);
       return;
     }
     removeCommand(loginCommand);
+    addCommand(myBoardsCommand);
     addCommand(logoutCommand);
   }
 
