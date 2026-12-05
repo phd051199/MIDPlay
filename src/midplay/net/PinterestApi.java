@@ -184,6 +184,32 @@ public final class PinterestApi {
     }
   }
 
+  /** Starts a Pinterest QR login; the response carries the session token "t". */
+  public static String qrStartUrl() {
+    return apiQuery("op=qrstart");
+  }
+
+  public static String qrPollUrl(String token) {
+    return apiQuery("op=qrpoll&t=" + Utils.urlEncode(token));
+  }
+
+  /** PNG of the QR code for a session token, served by the proxy. */
+  public static String qrImageUrl(String token) {
+    return apiQuery("op=qr&t=" + Utils.urlEncode(token));
+  }
+
+  /** Home feed of the account identified by {@code token}, paginated by bookmark. */
+  public static String homeUrl(String token, String bookmark) {
+    StringBuffer url =
+        new StringBuffer(apiQuery("op=home&n=" + pageSize() + "&t=" + Utils.urlEncode(token)));
+    appendBookmark(url, bookmark);
+    return url.toString();
+  }
+
+  public static String logoutUrl(String token) {
+    return apiQuery("op=logout&t=" + Utils.urlEncode(token));
+  }
+
   /** Routes an i.pinimg.com URL through the configured image proxy. */
   public static String imageUrl(String source) {
     if (source == null || source.length() == 0) {
@@ -351,6 +377,47 @@ public final class PinterestApi {
     try {
       String next = JSON.getObject(json).getString("nx", "");
       return next == null ? "" : next;
+    } catch (Exception e) {
+      return "";
+    }
+  }
+
+  /** Session token returned by qrstart/login/qrpoll, or "" when absent. */
+  public static String parseSessionToken(String json) {
+    try {
+      String token = JSON.getObject(json).getString("t", "");
+      return token == null ? "" : token;
+    } catch (Exception e) {
+      return "";
+    }
+  }
+
+  /** Logged-in username, or "" for a guest or error response. */
+  public static String parseAccount(String json) {
+    try {
+      JSONObject user = JSON.getObject(json).getObject("u");
+      if (user == null) {
+        return "";
+      }
+      String username = user.getString("us", "");
+      if (username == null || username.length() == 0 || "guest".equals(username)) {
+        return "";
+      }
+      return username;
+    } catch (Exception e) {
+      return "";
+    }
+  }
+
+  /** Status of a QR login poll: unscanned, scanned, authenticated, or "" when unknown. */
+  public static String parseQrStatus(String json) {
+    try {
+      JSONObject qr = JSON.getObject(json).getObject("qr");
+      if (qr == null) {
+        return "";
+      }
+      String status = qr.getString("status", "");
+      return status == null ? "" : status;
     } catch (Exception e) {
       return "";
     }

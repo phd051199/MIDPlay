@@ -5,10 +5,12 @@ import javax.microedition.lcdui.Choice;
 import javax.microedition.lcdui.ChoiceGroup;
 import javax.microedition.lcdui.Command;
 import javax.microedition.lcdui.Displayable;
+import javax.microedition.lcdui.StringItem;
 import javax.microedition.lcdui.TextField;
 import midplay.MIDPlay;
 import midplay.net.HttpTextOperation;
 import midplay.net.PinterestApi;
+import midplay.store.PinterestAccountsManager;
 import midplay.store.PinterestSearchHistoryManager;
 import midplay.ui.BaseForm;
 import midplay.ui.Commands;
@@ -25,14 +27,20 @@ public final class PinterestScreen extends BaseForm {
   private final TextField queryField;
   private final ChoiceGroup searchTypeGroup;
   private final ChoiceGroup history;
+  private final StringItem accountItem = new StringItem(Lang.tr("pinterest.account"), "");
   private final Command favoritesCommand;
   private final Command settingsCommand;
+  private final Command feedCommand;
+  private final Command accountsCommand;
+  private final Command loginCommand;
+  private final Command logoutCommand;
   private final Command useHistory;
   private final Command clearHistory;
   private boolean loading;
 
   public PinterestScreen(Navigator navigator) {
     super(Lang.tr("pinterest.title"), navigator);
+    append(accountItem);
     queryField = new TextField(Lang.tr("pinterest.search_field"), "", 120, TextField.ANY);
     append(queryField);
 
@@ -53,14 +61,26 @@ public final class PinterestScreen extends BaseForm {
 
     favoritesCommand = new Command(Lang.tr("pinterest.favorites"), Command.SCREEN, 4);
     settingsCommand = new Command(Lang.tr("pinterest.settings_title"), Command.SCREEN, 5);
+    feedCommand = new Command(Lang.tr("pinterest.feed"), Command.SCREEN, 2);
+    accountsCommand = new Command(Lang.tr("pinterest.accounts"), Command.SCREEN, 3);
+    loginCommand = new Command(Lang.tr("pinterest.login"), Command.SCREEN, 3);
+    logoutCommand = new Command(Lang.tr("pinterest.logout"), Command.SCREEN, 8);
     useHistory = new Command(Lang.tr("open_uri.use"), Command.SCREEN, 6);
     clearHistory = new Command(Lang.tr("open_uri.clear"), Command.SCREEN, 7);
     addCommand(Commands.ok());
+    addCommand(feedCommand);
+    addCommand(accountsCommand);
     addCommand(favoritesCommand);
     addCommand(settingsCommand);
     addCommand(useHistory);
     addCommand(clearHistory);
     addCommand(Commands.playerNowPlaying());
+    updateAccountUi();
+  }
+
+  protected void showNotify() {
+    super.showNotify();
+    updateAccountUi();
   }
 
   protected void handleCommand(Command c, Displayable d) {
@@ -68,6 +88,14 @@ public final class PinterestScreen extends BaseForm {
       PlayerNavHelper.showNowPlaying(navigator);
     } else if (c == Commands.ok()) {
       search();
+    } else if (c == feedCommand) {
+      openFeed();
+    } else if (c == accountsCommand) {
+      navigator.forward(new PinterestAccountsScreen(navigator));
+    } else if (c == loginCommand) {
+      navigator.forward(new PinterestLoginScreen(navigator));
+    } else if (c == logoutCommand) {
+      confirmLogout();
     } else if (c == favoritesCommand) {
       navigator.forward(new PinterestFavoritesScreen(navigator));
     } else if (c == settingsCommand) {
@@ -202,6 +230,127 @@ public final class PinterestScreen extends BaseForm {
               items,
               PinterestApi.parseBookmark(text)));
     }
+  }
+
+  private void updateAccountUi() {
+    PinterestAccountsManager accounts = PinterestAccountsManager.getInstance();
+    String token = accounts.getActiveToken();
+    boolean active = token != null && token.length() > 0;
+    String user = accounts.getActiveUser();
+    if (!active) {
+      accountItem.setText(Lang.tr("pinterest.guest"));
+      removeCommand(logoutCommand);
+      addCommand(loginCommand);
+      return;
+    }
+    accountItem.setText(user.length() > 0 ? user : Lang.tr("pinterest.account_unknown"));
+    removeCommand(loginCommand);
+    addCommand(logoutCommand);
+  }
+
+  private void openFeed() {
+    final String token = PinterestAccountsManager.getInstance().getActiveToken();
+    if (token == null || token.length() == 0) {
+      navigator.showAlert(Lang.tr("pinterest.feed_login_required"), AlertType.INFO);
+      navigator.forward(new PinterestLoginScreen(navigator));
+      return;
+    }
+    if (loading) {
+      return;
+    }
+    loading = true;
+    navigator.showLoadingAlert(
+        Lang.tr("pinterest.loading"),
+        new Runnable() {
+          public void run() {
+            loading = false;
+          }
+        });
+    MIDPlay.startOperation(
+        new HttpTextOperation(
+            PinterestApi.homeUrl(token, ""),
+            new HttpTextOperation.Listener() {
+              public void onText(final String text) {
+                navigator.callSerially(
+                    new Runnable() {
+                      public void run() {
+                        loading = false;
+                        navigator.dismissAlert();
+                        String error = PinterestApi.parseError(text);
+                        if (error.length() > 0) {
+                          navigator.showAlert(error, AlertType.ERROR);
+                          return;
+                        }
+                        java.util.Vector pins = PinterestApi.parsePins(text);
+                        if (pins.size() == 0) {
+                          if (PinterestApi.parseAccount(text).length() == 0) {
+                            PinterestAccountsManager.getInstance().removeAccount(token);
+                            updateAccountUi();
+                            navigator.showAlert(
+                                Lang.tr("pinterest.session_expired"), AlertType.ERROR);
+                          } else {
+                            showEmpty();
+                          }
+                          return;
+                        }
+                        navigator.forward(
+                            new PinterestResultsScreen(
+                                navigator,
+                                PinterestResultsScreen.SOURCE_HOME,
+                                "",
+                                "",
+                                Lang.tr("pinterest.feed"),
+                                pins,
+                                PinterestApi.parseBookmark(text)));
+                      }
+                    });
+              }
+
+              public void onError(final Exception e) {
+                navigator.callSerially(
+                    new Runnable() {
+                      public void run() {
+                        loading = false;
+                        navigator.dismissAlert();
+                        navigator.showAlert(e.toString(), AlertType.ERROR);
+                      }
+                    });
+              }
+            }));
+  }
+
+  private void confirmLogout() {
+    final String token = PinterestAccountsManager.getInstance().getActiveToken();
+    if (token == null || token.length() == 0) {
+      return;
+    }
+    String user = PinterestAccountsManager.getInstance().getActiveUser();
+    if (user.length() == 0) {
+      user = Lang.tr("pinterest.account_unknown");
+    }
+    navigator.showConfirmationAlert(
+        Lang.tr("pinterest.logout_confirm", user),
+        new Runnable() {
+          public void run() {
+            navigator.dismissAlert();
+            PinterestAccountsManager.getInstance().removeAccount(token);
+            logoutOnServer(token);
+            updateAccountUi();
+          }
+        },
+        AlertType.WARNING);
+  }
+
+  /** Best-effort server cleanup; the local account is already gone if this fails. */
+  private static void logoutOnServer(String token) {
+    MIDPlay.startOperation(
+        new HttpTextOperation(
+            PinterestApi.logoutUrl(token),
+            new HttpTextOperation.Listener() {
+              public void onText(String text) {}
+
+              public void onError(Exception e) {}
+            }));
   }
 
   private void showEmpty() {

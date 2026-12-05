@@ -12,6 +12,7 @@ import midplay.net.PinterestApi;
 import midplay.net.PinterestImageDownloadOperation;
 import midplay.net.PinterestThumbnailOperation;
 import midplay.store.Configuration;
+import midplay.store.PinterestAccountsManager;
 import midplay.store.PinterestFavoritesManager;
 import midplay.store.SettingsManager;
 import midplay.ui.BaseList;
@@ -27,6 +28,7 @@ public final class PinterestResultsScreen extends BaseList {
   public static final int SOURCE_USER_BOARDS = 3;
   public static final int SOURCE_BOARD_PINS = 4;
   public static final int SOURCE_RELATED_PINS = 5;
+  public static final int SOURCE_HOME = 6;
 
   private final int source;
   private final String sourceId;
@@ -432,6 +434,10 @@ public final class PinterestResultsScreen extends BaseList {
     if (source == SOURCE_RELATED_PINS) {
       return PinterestApi.relatedUrl(sourceId, sourceQuery, "", bookmark);
     }
+    if (source == SOURCE_HOME) {
+      return PinterestApi.homeUrl(
+          PinterestAccountsManager.getInstance().getActiveToken(), bookmark);
+    }
     return PinterestApi.searchPinsUrl(sourceId, bookmark);
   }
 
@@ -442,6 +448,16 @@ public final class PinterestResultsScreen extends BaseList {
       return;
     }
     Vector more = isBoards() ? PinterestApi.parseBoards(text) : PinterestApi.parsePins(text);
+    if (source == SOURCE_HOME
+        && more.size() == 0
+        && PinterestApi.parseAccount(text).length() == 0) {
+      PinterestAccountsManager.getInstance()
+          .removeAccount(PinterestAccountsManager.getInstance().getActiveToken());
+      hasMore = false;
+      removeCommand(moreCommand);
+      navigator.showAlert(Lang.tr("pinterest.session_expired"), AlertType.ERROR);
+      return;
+    }
     String newBookmark = PinterestApi.parseBookmark(text);
     boolean end = newBookmark.length() == 0 || newBookmark.equals(bookmark);
     int added = 0;
