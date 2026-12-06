@@ -814,15 +814,77 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     f.append("Contributors: " + "symbuzzer, GoldenDragon, Spajciuch, gtrxAC\n");
     f.append("This fork is based on MIDPlay 1.7.1\n");
 
+    final Command subappsCmd = new Command(Lang.tr("menu.subapps_about"), Command.SCREEN, 1);
+    f.addCommand(subappsCmd);
     f.addCommand(Commands.back());
     f.setCommandListener(
         new CommandListener() {
           public void commandAction(Command c, Displayable d) {
             if (c == Commands.back()) {
               navigator.back();
+            } else if (c == subappsCmd) {
+              goToSubAppsAboutScreen();
             }
           }
         });
+    navigator.forward(f);
+  }
+
+  private void goToSubAppsAboutScreen() {
+    final List l = new List(Lang.tr("menu.subapps_about"), List.IMPLICIT);
+    l.append("MPGram (1.6.8)", null);
+    l.append("Discord J2ME (5.4.0 beta3)", null);
+    l.append("Discofi (embedded)", null);
+    l.append("GH2ME (0.9.8)", null);
+    l.append("OpenTTY (1.19)", null);
+    l.addCommand(Commands.back());
+    l.setCommandListener(new CommandListener() {
+      public void commandAction(Command c, Displayable d) {
+        if (c == Commands.back()) {
+          navigator.back();
+          return;
+        }
+        if (c != List.SELECT_COMMAND) return;
+        int i = l.getSelectedIndex();
+        if (i == 0) {
+          MP.openAboutFromHost(MIDPlay.this, returnToMainMenu());
+        } else if (i == 1) {
+          openDiscordAbout();
+        } else if (i == 2) {
+          showSimpleAbout("Discofi", "Discofi (Discord client)\nEmbedded in MIDPlay.\nBluetooth disabled in this build.");
+        } else if (i == 3) {
+          GH.openAboutFromHost(MIDPlay.this, returnToMainMenu());
+        } else if (i == 4) {
+          showSimpleAbout("OpenTTY", "OpenTTY 1.19\nEmbedded terminal for MIDPlay.");
+        }
+      }
+    });
+    navigator.forward(l);
+  }
+
+  private Runnable returnToMainMenu() {
+    return new Runnable() {
+      public void run() {
+        Display.getDisplay(MIDPlay.this).setCurrent(mainMenu);
+      }
+    };
+  }
+
+  private void openDiscordAbout() {
+    discordj2me.App.setHostLanguage(Lang.getCurrentLang());
+    discordj2me.App.setHostBridge(DiscordHostBridge.getInstance());
+    discordj2me.App.openAboutFromHost(this, returnToMainMenu());
+  }
+
+  private void showSimpleAbout(String title, String text) {
+    Form f = new Form(title);
+    f.append(text);
+    f.addCommand(Commands.back());
+    f.setCommandListener(new CommandListener() {
+      public void commandAction(Command c, Displayable d) {
+        if (c == Commands.back()) navigator.back();
+      }
+    });
     navigator.forward(f);
   }
 
