@@ -107,7 +107,7 @@ public class Configuration {
   public static final String DEFAULT_PINTEREST_IMAGE_PROXY = "http://opentty.fun/proxy.php?url=";
   public static final int DEFAULT_PINTEREST_PINS_PER_PAGE = 20;
   public static final int PINTEREST_PINS_PER_PAGE_MIN = 1;
-  public static final int PINTEREST_PINS_PER_PAGE_MAX = 25;
+  public static final int PINTEREST_PINS_PER_PAGE_MAX = 50;
   public static final int DEFAULT_PINTEREST_THUMBNAILS = 12;
   public static final int PINTEREST_THUMBNAILS_MIN = 1;
   public static final int PINTEREST_THUMBNAILS_MAX = 50;

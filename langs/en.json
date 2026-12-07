@@ -596,7 +596,7 @@
     "settings_title": "Pinterest settings",
     "settings_api_url": "Proxy URL (API)",
     "settings_image_proxy": "Image proxy URL",
-    "settings_pins_per_page": "Pins per page",
+    "settings_pins_per_page": "Pins per page (feed/search)",
     "settings_path": "Download folder",
     "related": "Related pins",
     "settings_thumbnails": "Thumbnails per page",

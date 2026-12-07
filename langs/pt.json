@@ -596,7 +596,7 @@
     "settings_title": "Configurações do Pinterest",
     "settings_api_url": "URL do proxy (API)",
     "settings_image_proxy": "URL do proxy de imagens",
-    "settings_pins_per_page": "Pins por página",
+    "settings_pins_per_page": "Pins por página (feed/busca)",
     "settings_path": "Pasta de downloads",
     "related": "Pins relacionados",
     "settings_thumbnails": "Miniaturas por página",
