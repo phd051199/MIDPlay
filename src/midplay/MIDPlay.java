@@ -854,8 +854,8 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
           showSimpleAbout("Discofi",
               "Discofi (Discord client)\n"
                   + "Embedded in MIDPlay.\n"
-                  + "Author: gtrxAC\n"
-                  + "License: GPLv3 (see repo)\n"
+                  + "Author/Owner: gtrxAC\n"
+                  + "License: MIT\n"
                   + "Repo: github.com/gtrxAC/discofi");
         } else if (i == 3) {
           GH.openAboutFromHost(MIDPlay.this, returnToAboutScreen());
@@ -863,7 +863,7 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
           showSimpleAbout("OpenTTY",
               "OpenTTY 1.19\n"
                   + "Embedded terminal for MIDPlay.\n"
-                  + "Author: Mr. Lima\n"
+                  + "Author/Owner: Mr. Lima (mrlima4095)\n"
                   + "License: MIT\n"
                   + "Repo: github.com/mrlima4095/OpenTTY-J2ME");
         }

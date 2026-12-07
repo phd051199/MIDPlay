@@ -190,7 +190,7 @@ public class NewDMForm extends Form implements CommandListener {
 """
 
 HOST_FIELDS = """    private static MIDlet host;
-    private static Runnable exitHandler;
+    static Runnable exitHandler;
 
     /** Language selected in MIDPlay; embedded Discord follows it by default. */
     static String hostLanguage;
@@ -226,6 +226,7 @@ HOST_FIELDS = """    private static MIDlet host;
     public static void open(MIDlet app, Runnable onExit) {
         host = app;
         exitHandler = onExit;
+        hostAboutReturn = false;
         active = true;
         if (instance == null) {
             new App().startApp();
