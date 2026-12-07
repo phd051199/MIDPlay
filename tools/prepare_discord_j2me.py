@@ -303,6 +303,21 @@ HOST_FIELDS = """    private static MIDlet host;
         }
     }
 
+    /**
+     * Leaves a screen that belongs to the host (Discord's About screen opened from
+     * MIDPlay). Unlike exit(), it keeps the previous Discord screen saved so the
+     * next normal open does not return to the host-only About screen.
+     */
+    public static void exitFromHostAbout() {
+        active = false;
+        if (economyMode) stopGateway();
+        if (exitHandler != null) {
+            Runnable handler = exitHandler;
+            exitHandler = null;
+            handler.run();
+        }
+    }
+
     public String getAppProperty(String key) {
         return host == null ? null : host.getAppProperty(key);
     }
