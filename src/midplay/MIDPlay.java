@@ -847,25 +847,35 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
         if (c != List.SELECT_COMMAND) return;
         int i = l.getSelectedIndex();
         if (i == 0) {
-          MP.openAboutFromHost(MIDPlay.this, returnToMainMenu());
+          MP.openAboutFromHost(MIDPlay.this, returnToAboutScreen());
         } else if (i == 1) {
           openDiscordAbout();
         } else if (i == 2) {
-          showSimpleAbout("Discofi", "Discofi (Discord client)\nEmbedded in MIDPlay.\nBluetooth disabled in this build.");
+          showSimpleAbout("Discofi",
+              "Discofi (Discord client)\n"
+                  + "Embedded in MIDPlay.\n"
+                  + "Author: gtrxAC\n"
+                  + "License: GPLv3 (see repo)\n"
+                  + "Repo: github.com/gtrxAC/discofi");
         } else if (i == 3) {
-          GH.openAboutFromHost(MIDPlay.this, returnToMainMenu());
+          GH.openAboutFromHost(MIDPlay.this, returnToAboutScreen());
         } else if (i == 4) {
-          showSimpleAbout("OpenTTY", "OpenTTY 1.19\nEmbedded terminal for MIDPlay.");
+          showSimpleAbout("OpenTTY",
+              "OpenTTY 1.19\n"
+                  + "Embedded terminal for MIDPlay.\n"
+                  + "Author: Mr. Lima\n"
+                  + "License: MIT\n"
+                  + "Repo: github.com/mrlima4095/OpenTTY-J2ME");
         }
       }
     });
     navigator.forward(l);
   }
 
-  private Runnable returnToMainMenu() {
+  private Runnable returnToAboutScreen() {
     return new Runnable() {
       public void run() {
-        Display.getDisplay(MIDPlay.this).setCurrent(mainMenu);
+        goToSubAppsAboutScreen();
       }
     };
   }
@@ -873,7 +883,7 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
   private void openDiscordAbout() {
     discordj2me.App.setHostLanguage(Lang.getCurrentLang());
     discordj2me.App.setHostBridge(DiscordHostBridge.getInstance());
-    discordj2me.App.openAboutFromHost(this, returnToMainMenu());
+    discordj2me.App.openAboutFromHost(this, returnToAboutScreen());
   }
 
   private void showSimpleAbout(String title, String text) {
