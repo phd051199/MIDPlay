@@ -29,11 +29,7 @@ public final class PinterestApi {
   public static final int PIN_BOARD_USER = 8;
   public static final int PIN_BOARD_SLUG = 9;
   public static final int PIN_CREATED = 10;
-  public static final int PIN_COMMENT_COUNT = 11;
-  public static final int PIN_REACTION_COUNT = 12;
-  public static final int PIN_AGGREGATED_ID = 13;
-  public static final int PIN_LIKED = 14;
-  public static final int PIN_SIZE = 15;
+  public static final int PIN_SIZE = 11;
 
   /** Compact board row indexes. */
   public static final int BOARD_ID = 0;
@@ -316,82 +312,6 @@ public final class PinterestApi {
     return "https://www.pinterest.com/pin/" + id + "/";
   }
 
-  public static String commentsUrl(String pinId, String aggregatedId, String bookmark) {
-    StringBuffer url = new StringBuffer(apiQuery("op=comments&n=" + pageSize() + "&id=" + Utils.urlEncode(pinId)));
-    if (aggregatedId != null && aggregatedId.length() > 0) url.append("&apd=").append(Utils.urlEncode(aggregatedId));
-    appendToken(url);
-    appendBookmark(url, bookmark);
-    return url.toString();
-  }
-
-  public static String commentCreateUrl(String pinId, String aggregatedId, String text) {
-    StringBuffer url = new StringBuffer(apiQuery("op=comment&id=" + Utils.urlEncode(pinId)
-        + "&text=" + Utils.urlEncode(text)));
-    if (aggregatedId != null && aggregatedId.length() > 0) url.append("&apd=").append(Utils.urlEncode(aggregatedId));
-    appendToken(url);
-    return url.toString();
-  }
-
-  public static String commentLikeUrl(String pinId, String commentId, boolean like) {
-    String op = like ? "commentlike" : "commentunlike";
-    StringBuffer url = new StringBuffer(apiQuery("op=" + op + "&id=" + Utils.urlEncode(pinId)
-        + "&comment_id=" + Utils.urlEncode(commentId)));
-    appendToken(url);
-    return url.toString();
-  }
-
-  public static String pinLikeUrl(String pinId, boolean like) {
-    String op = like ? "pinlike" : "pinunlike";
-    StringBuffer url = new StringBuffer(apiQuery("op=" + op + "&id=" + Utils.urlEncode(pinId)));
-    appendToken(url);
-    return url.toString();
-  }
-
-  /** Comment row indexes. */
-  public static final int COMMENT_ID = 0;
-  public static final int COMMENT_TEXT = 1;
-  public static final int COMMENT_USER = 2;
-  public static final int COMMENT_NAME = 3;
-  public static final int COMMENT_IMAGE = 4;
-  public static final int COMMENT_CREATED = 5;
-  public static final int COMMENT_LIKES = 6;
-  public static final int COMMENT_LIKED = 7;
-  public static final int COMMENT_SIZE = 8;
-
-  public static Vector parseComments(String json) {
-    Vector result = new Vector();
-    try {
-      JSONArray items = JSON.getObject(json).getArray("it");
-      if (items == null) return result;
-      for (int i = 0; i < items.size(); i++) {
-        JSONObject item = items.getObject(i);
-        if (item == null) continue;
-        String[] row = new String[COMMENT_SIZE];
-        row[COMMENT_ID] = item.getString("id", "");
-        row[COMMENT_TEXT] = item.getString("tx", "");
-        row[COMMENT_USER] = item.getString("us", "");
-        row[COMMENT_NAME] = item.getString("un", "");
-        row[COMMENT_IMAGE] = item.getString("im", "");
-        row[COMMENT_CREATED] = item.getString("ct", "");
-        row[COMMENT_LIKES] = integerString(item, "lc");
-        row[COMMENT_LIKED] = item.getInt("lk", 0) == 1 ? "1" : "0";
-        result.addElement(row);
-      }
-    } catch (Exception e) {}
-    return result;
-  }
-
-  public static String commentLabel(String[] c) {
-    String name = c[COMMENT_NAME];
-    if (name == null || name.length() == 0) name = c[COMMENT_USER];
-    if (name == null || name.length() == 0) name = Lang.tr("pinterest.comment");
-    String text = c[COMMENT_TEXT];
-    if (text == null) text = "";
-    String likes = c[COMMENT_LIKES];
-    String suffix = (likes != null && likes.length() > 0 && !"0".equals(likes)) ? " (" + likes + ")" : "";
-    return name + ": " + text + suffix;
-  }
-
   /**
    * Best shareable link for a pin: the public page when the id is numeric, otherwise the direct
    * image URL (search results use internal ids that have no public Pinterest page).
@@ -453,11 +373,6 @@ public final class PinterestApi {
         row[PIN_BOARD_USER] = item.getString("bus", "");
         row[PIN_BOARD_SLUG] = item.getString("bs", "");
         row[PIN_CREATED] = item.getString("ct", "");
-        row[PIN_COMMENT_COUNT] = integerString(item, "cc");
-        row[PIN_REACTION_COUNT] = integerString(item, "rc");
-        row[PIN_AGGREGATED_ID] = item.getString("apd", "");
-        int lk = item.getInt("lk", -1);
-        row[PIN_LIKED] = lk == 1 ? "1" : (lk == 0 ? "0" : "");
         result.addElement(row);
       }
     } catch (Exception e) {
@@ -671,8 +586,6 @@ public final class PinterestApi {
     if (board != null && board.length() > 0) {
       appendLine(sb, Lang.tr("pinterest.board"), board);
     }
-    appendLine(sb, Lang.tr("pinterest.reactions"), pin[PIN_REACTION_COUNT]);
-    appendLine(sb, Lang.tr("pinterest.comments"), pin[PIN_COMMENT_COUNT]);
     String description = pin[PIN_DESCRIPTION];
     if (description != null && description.length() > 0) {
       sb.append('\n').append(description).append('\n');

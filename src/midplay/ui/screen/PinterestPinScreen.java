@@ -34,9 +34,6 @@ public final class PinterestPinScreen extends BaseForm {
   private final Command removeSavedCommand;
   private final Command shareCommand;
   private final Command downloadCommand;
-  private final Command commentsCommand;
-  private final Command likeCommand;
-  private final Command unlikeCommand;
   private boolean loading;
 
   public PinterestPinScreen(Navigator navigator, String[] pin) {
@@ -58,9 +55,6 @@ public final class PinterestPinScreen extends BaseForm {
     removeSavedCommand = new Command(Lang.tr("pinterest.remove_saved"), Command.SCREEN, 4);
     shareCommand = new Command(Lang.tr("pinterest.share"), Command.SCREEN, 5);
     downloadCommand = new Command(Lang.tr("pinterest.download"), Command.SCREEN, 6);
-    commentsCommand = new Command(Lang.tr("pinterest.comments_action"), Command.SCREEN, 2);
-    likeCommand = new Command(Lang.tr("pinterest.like"), Command.SCREEN, 4);
-    unlikeCommand = new Command(Lang.tr("pinterest.unlike"), Command.SCREEN, 4);
     if (imageUrl().length() > 0) {
       addCommand(imageCommand);
     }
@@ -73,9 +67,7 @@ public final class PinterestPinScreen extends BaseForm {
     }
     if (this.pin[PinterestApi.PIN_ID].length() > 0) {
       addCommand(shareCommand);
-      addCommand(commentsCommand);
       updateSaveCommands();
-      updateLikeCommands();
     }
     if (this.pin[PinterestApi.PIN_ID].length() > 0
         || this.pin[PinterestApi.PIN_TITLE].length() > 0
@@ -114,67 +106,7 @@ public final class PinterestPinScreen extends BaseForm {
       share();
     } else if (c == downloadCommand) {
       downloadPin();
-    } else if (c == commentsCommand) {
-      openComments();
-    } else if (c == likeCommand) {
-      toggleLike(true);
-    } else if (c == unlikeCommand) {
-      toggleLike(false);
     }
-  }
-
-  private void updateLikeCommands() {
-    removeCommand(likeCommand);
-    removeCommand(unlikeCommand);
-    if (!PinterestApi.hasSession() || pin[PinterestApi.PIN_ID].length() == 0) return;
-    // Pinterest no longer exposes a reliable liked state in anonymous/detail payloads.
-    // Show both actions when state is unknown.
-    String liked = pin[PinterestApi.PIN_LIKED];
-    if ("1".equals(liked)) {
-      addCommand(unlikeCommand);
-    } else if ("0".equals(liked)) {
-      addCommand(likeCommand);
-    } else {
-      addCommand(likeCommand);
-      addCommand(unlikeCommand);
-    }
-  }
-
-  private void openComments() {
-    if (loading) return;
-    navigator.forward(new PinterestCommentsScreen(navigator, pin[PinterestApi.PIN_ID], pin[PinterestApi.PIN_AGGREGATED_ID], PinterestApi.pinLabel(pin)));
-  }
-
-  private void toggleLike(final boolean like) {
-    if (loading) return;
-    if (!PinterestApi.hasSession()) {
-      navigator.showAlert(Lang.tr("pinterest.login_required"), AlertType.WARNING);
-      return;
-    }
-    loading = true;
-    navigator.showLoadingAlert(Lang.tr("pinterest.loading"), new Runnable(){ public void run(){ loading=false; }});
-    MIDPlay.startOperation(new HttpTextOperation(PinterestApi.pinLikeUrl(pin[PinterestApi.PIN_ID], like), new HttpTextOperation.Listener(){
-      public void onText(final String text) {
-        navigator.callSerially(new Runnable(){ public void run(){
-          loading = false;
-          String error = PinterestApi.parseError(text);
-          navigator.dismissAlert();
-          if (error.length() > 0) { navigator.showAlert(error, AlertType.ERROR); return; }
-          pin[PinterestApi.PIN_LIKED] = like ? "1" : "0";
-          try {
-            int rc = Integer.parseInt(pin[PinterestApi.PIN_REACTION_COUNT]);
-            rc = like ? rc + 1 : Math.max(0, rc - 1);
-            pin[PinterestApi.PIN_REACTION_COUNT] = Integer.toString(rc);
-          } catch (Exception e) {}
-          content.setText(PinterestApi.pinDetails(pin));
-          updateLikeCommands();
-          navigator.showAlert(Lang.tr(like ? "pinterest.liked" : "pinterest.unliked"), AlertType.CONFIRMATION);
-        }});
-      }
-      public void onError(final Exception e) {
-        navigator.callSerially(new Runnable(){ public void run(){ loading=false; navigator.dismissAlert(); navigator.showAlert(e.toString(), AlertType.ERROR); }});
-      }
-    }));
   }
 
   private void loadRelated() {
