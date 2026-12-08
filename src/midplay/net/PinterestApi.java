@@ -456,7 +456,8 @@ public final class PinterestApi {
         row[PIN_COMMENT_COUNT] = integerString(item, "cc");
         row[PIN_REACTION_COUNT] = integerString(item, "rc");
         row[PIN_AGGREGATED_ID] = item.getString("apd", "");
-        row[PIN_LIKED] = item.getInt("lk", 0) == 1 ? "1" : "0";
+        int lk = item.getInt("lk", -1);
+        row[PIN_LIKED] = lk == 1 ? "1" : (lk == 0 ? "0" : "");
         result.addElement(row);
       }
     } catch (Exception e) {

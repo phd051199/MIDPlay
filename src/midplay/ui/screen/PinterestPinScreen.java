@@ -127,7 +127,17 @@ public final class PinterestPinScreen extends BaseForm {
     removeCommand(likeCommand);
     removeCommand(unlikeCommand);
     if (!PinterestApi.hasSession() || pin[PinterestApi.PIN_ID].length() == 0) return;
-    if ("1".equals(pin[PinterestApi.PIN_LIKED])) addCommand(unlikeCommand); else addCommand(likeCommand);
+    // Pinterest no longer exposes a reliable liked state in anonymous/detail payloads.
+    // Show both actions when state is unknown.
+    String liked = pin[PinterestApi.PIN_LIKED];
+    if ("1".equals(liked)) {
+      addCommand(unlikeCommand);
+    } else if ("0".equals(liked)) {
+      addCommand(likeCommand);
+    } else {
+      addCommand(likeCommand);
+      addCommand(unlikeCommand);
+    }
   }
 
   private void openComments() {
