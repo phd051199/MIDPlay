@@ -101,7 +101,7 @@ public class Lang {
     "pinterest.board_name_required", "pinterest.board_created", "pinterest.board_renamed", "pinterest.board_deleted", "pinterest.rename_board", "pinterest.delete_board", "pinterest.delete_board_confirm", "pinterest.my_boards", "pinterest.my_boards_empty", "pinterest.online_board",
     "pinterest.saving_online", "pinterest.saved_pin_online", "pinterest.saved_many_online", "pinterest.online_save_error", "common.required", "pinterest.edit_board", "pinterest.board_privacy", "pinterest.board_public", "pinterest.board_secret", "menu.subapps_about",
     "pinterest.comments_action", "pinterest.comments_title", "pinterest.comment_action", "pinterest.send_comment", "pinterest.reply_comment", "pinterest.like_comment", "pinterest.like", "pinterest.unlike", "pinterest.liked", "pinterest.unliked",
-    "pinterest.no_comments", "pinterest.comment_empty", "pinterest.comment_sent", "pinterest.login_required", "pinterest.reactions", "pinterest.comments"
+    "pinterest.no_comments", "pinterest.comment_empty", "pinterest.comment_sent", "pinterest.login_required", "pinterest.reactions", "pinterest.comments", "pinterest.comments_unavailable"
   };
 
   private static class EN {
@@ -289,7 +289,7 @@ public class Lang {
       "Comments", "Comments", "Comment", "Send", "Reply",
       "Like comment", "Like", "Unlike", "Liked", "Unliked",
       "No comments", "Write a comment", "Comment sent", "Login required", "Reactions",
-      "Comments"
+      "Comments", "Comments are not available for this pin right now"
     };
   }
 
@@ -478,7 +478,7 @@ public class Lang {
       "Comments", "Comments", "Comment", "Send", "Reply",
       "Like comment", "Like", "Unlike", "Liked", "Unliked",
       "No comments", "Write a comment", "Comment sent", "Login required", "Reactions",
-      "Comments"
+      "Comments", "Comments are not available for this pin right now"
     };
   }
 
@@ -667,7 +667,7 @@ public class Lang {
       "Comments", "Comments", "Comment", "Send", "Reply",
       "Like comment", "Like", "Unlike", "Liked", "Unliked",
       "No comments", "Write a comment", "Comment sent", "Login required", "Reactions",
-      "Comments"
+      "Comments", "Comments are not available for this pin right now"
     };
   }
 
@@ -856,7 +856,7 @@ public class Lang {
       "Comentários", "Comentários", "Comentar", "Enviar", "Responder",
       "Curtir comentário", "Curtir", "Descurtir", "Curtido", "Curtida removida",
       "Sem comentários", "Escreva um comentário", "Comentário enviado", "É necessário entrar na conta", "Reações",
-      "Comentários"
+      "Comentários", "Comentários indisponíveis para este pin no momento"
     };
   }
 
@@ -1045,7 +1045,7 @@ public class Lang {
       "Comments", "Comments", "Comment", "Send", "Reply",
       "Like comment", "Like", "Unlike", "Liked", "Unliked",
       "No comments", "Write a comment", "Comment sent", "Login required", "Reactions",
-      "Comments"
+      "Comments", "Comments are not available for this pin right now"
     };
   }
 
@@ -1234,7 +1234,7 @@ public class Lang {
       "Comments", "Comments", "Comment", "Send", "Reply",
       "Like comment", "Like", "Unlike", "Liked", "Unliked",
       "No comments", "Write a comment", "Comment sent", "Login required", "Reactions",
-      "Comments"
+      "Comments", "Comments are not available for this pin right now"
     };
   }
 

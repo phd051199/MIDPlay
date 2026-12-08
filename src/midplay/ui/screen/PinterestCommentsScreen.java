@@ -98,6 +98,9 @@ public final class PinterestCommentsScreen extends BaseList {
               if (items.size() > 0) { addCommand(likeCommand); addCommand(replyCommand); }
               refresh();
               navigator.dismissAlert();
+              if (items.size() == 0 && (bm == null || bm.length() == 0) && text.indexOf("\"warn\"") != -1) {
+                navigator.showAlert(Lang.tr("pinterest.comments_unavailable"), AlertType.INFO);
+              }
             }});
           }
           public void onError(final Exception e) {

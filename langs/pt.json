@@ -1053,5 +1053,6 @@
   "pinterest.login_required": "É necessário entrar na conta",
   "pinterest.reactions": "Reações",
   "pinterest.comments": "Comentários",
-  "pinterest.error": "Erro"
+  "pinterest.error": "Erro",
+  "pinterest.comments_unavailable": "Comentários indisponíveis para este pin no momento"
 }

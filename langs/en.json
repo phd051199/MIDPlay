@@ -1053,5 +1053,6 @@
   "pinterest.login_required": "Login required",
   "pinterest.reactions": "Reactions",
   "pinterest.comments": "Comments",
-  "pinterest.error": "Error"
+  "pinterest.error": "Error",
+  "pinterest.comments_unavailable": "Comments are not available for this pin right now"
 }
