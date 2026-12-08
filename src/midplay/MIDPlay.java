@@ -838,6 +838,7 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     l.append("GH2ME (0.9.8)", null);
     l.append("OpenTTY (1.19)", null);
     l.addCommand(Commands.back());
+    final Runnable returnToAbout = returnToAboutScreen(l);
     l.setCommandListener(new CommandListener() {
       public void commandAction(Command c, Displayable d) {
         if (c == Commands.back()) {
@@ -847,9 +848,9 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
         if (c != List.SELECT_COMMAND) return;
         int i = l.getSelectedIndex();
         if (i == 0) {
-          MP.openAboutFromHost(MIDPlay.this, returnToAboutScreen());
+          MP.openAboutFromHost(MIDPlay.this, returnToAbout);
         } else if (i == 1) {
-          openDiscordAbout();
+          openDiscordAbout(returnToAbout);
         } else if (i == 2) {
           showSimpleAbout("Discofi",
               "Discofi (Discord client)\n"
@@ -858,7 +859,7 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
                   + "License: MIT\n"
                   + "Repo: github.com/gtrxAC/discofi");
         } else if (i == 3) {
-          GH.openAboutFromHost(MIDPlay.this, returnToAboutScreen());
+          GH.openAboutFromHost(MIDPlay.this, returnToAbout);
         } else if (i == 4) {
           showSimpleAbout("OpenTTY",
               "OpenTTY 1.19\n"
@@ -872,18 +873,19 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     navigator.forward(l);
   }
 
-  private Runnable returnToAboutScreen() {
+  private Runnable returnToAboutScreen(final Displayable aboutList) {
     return new Runnable() {
       public void run() {
-        goToSubAppsAboutScreen();
+        // Restore the existing list without pushing a new navigator entry.
+        Display.getDisplay(MIDPlay.this).setCurrent(aboutList);
       }
     };
   }
 
-  private void openDiscordAbout() {
+  private void openDiscordAbout(final Runnable returnToAbout) {
     discordj2me.App.setHostLanguage(Lang.getCurrentLang());
     discordj2me.App.setHostBridge(DiscordHostBridge.getInstance());
-    discordj2me.App.openAboutFromHost(this, returnToAboutScreen());
+    discordj2me.App.openAboutFromHost(this, returnToAbout);
   }
 
   private void showSimpleAbout(String title, String text) {
