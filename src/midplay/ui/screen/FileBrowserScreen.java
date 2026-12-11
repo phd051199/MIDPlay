@@ -67,6 +67,7 @@ public final class FileBrowserScreen extends BaseList {
   private final Command clearSearchCommand;
   private final Command selectMultipleCommand;
   private final Command gotoPathCommand;
+  private final Command editTagsCommand;
 
   public FileBrowserScreen(Navigator navigator) {
     this(navigator, sessionStartPath(), null);
@@ -109,6 +110,7 @@ public final class FileBrowserScreen extends BaseList {
     clearSearchCommand = new Command(Lang.tr("files.clear_search"), Command.SCREEN, 8);
     selectMultipleCommand = new Command(Lang.tr("files.select_multiple"), Command.SCREEN, 9);
     gotoPathCommand = new Command(Lang.tr("files.goto_path"), Command.SCREEN, 10);
+    editTagsCommand = new Command(Lang.tr("tags.edit"), Command.SCREEN, 11);
     this.currentPath = normalizePath(path);
     lastSessionPath = this.currentPath;
     this.currentTitle = Lang.tr("menu.files");
@@ -128,6 +130,9 @@ public final class FileBrowserScreen extends BaseList {
       addCommand(selectMultipleCommand);
     }
     addCommand(gotoPathCommand);
+    if (directorySelectionListener == null) {
+      addCommand(editTagsCommand);
+    }
     populateItems();
   }
 
@@ -307,7 +312,26 @@ public final class FileBrowserScreen extends BaseList {
       deleteSelected();
     } else if (c == gotoPathCommand) {
       promptGotoPath();
+    } else if (c == editTagsCommand) {
+      promptEditTags();
     }
+  }
+
+  private void promptEditTags() {
+    int index = getSelectedIndex();
+    if (!isValidSelection(index, rowPaths.length) || rowKinds[index] != KIND_AUDIO) {
+      navigator.showAlert(Lang.tr("tags.not_mp3"), AlertType.INFO);
+      return;
+    }
+    final String path = rowPaths[index];
+    if (path == null || !path.toLowerCase().endsWith(".mp3")) {
+      navigator.showAlert(Lang.tr("tags.not_mp3"), AlertType.INFO);
+      return;
+    }
+    String name = fileNameFor(path);
+    int dot = name.lastIndexOf('.');
+    if (dot > 0) name = name.substring(0, dot);
+    navigator.forward(new TagEditorScreen(navigator, path, name, "", new Runnable() { public void run() { refresh(); } }));
   }
 
   private void navigateTo(String path) {

@@ -924,5 +924,13 @@
     "settings_title": "Cài đặt YouTube",
     "region": "Quốc gia tìm kiếm",
     "region_auto": "Tự động (mặc định của trang)"
+  },
+  "tags": {
+    "edit": "Sửa thẻ",
+    "album": "Album",
+    "year": "Năm",
+    "saved": "Đã lưu thẻ",
+    "save_failed": "Lưu thẻ thất bại",
+    "not_mp3": "Chỉ có thể sửa tệp MP3 cục bộ"
   }
 }

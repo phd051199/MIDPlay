@@ -99,7 +99,8 @@ public class Lang {
     "youtube.remove_saved", "youtube.saved", "youtube.already_saved", "youtube.removed_saved", "youtube.save_error", "youtube.share", "youtube.open_browser", "youtube.browser_error", "youtube.favorites", "youtube.favorites_empty",
     "youtube.clear_all", "youtube.clear_confirm", "youtube.open", "youtube.remove", "youtube.settings_title", "youtube.region", "youtube.region_auto", "pinterest.new_board", "pinterest.board_name", "pinterest.board_description",
     "pinterest.board_name_required", "pinterest.board_created", "pinterest.board_renamed", "pinterest.board_deleted", "pinterest.rename_board", "pinterest.delete_board", "pinterest.delete_board_confirm", "pinterest.my_boards", "pinterest.my_boards_empty", "pinterest.online_board",
-    "pinterest.saving_online", "pinterest.saved_pin_online", "pinterest.saved_many_online", "pinterest.online_save_error", "common.required", "pinterest.edit_board", "pinterest.board_privacy", "pinterest.board_public", "pinterest.board_secret", "menu.subapps_about"
+    "pinterest.saving_online", "pinterest.saved_pin_online", "pinterest.saved_many_online", "pinterest.online_save_error", "common.required", "pinterest.edit_board", "pinterest.board_privacy", "pinterest.board_public", "pinterest.board_secret", "menu.subapps_about",
+    "tags.edit", "tags.album", "tags.year", "tags.saved", "tags.save_failed", "tags.not_mp3"
   };
 
   private static class EN {
@@ -283,7 +284,9 @@ public class Lang {
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
       "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
-      "Edit board", "Privacy", "Public", "Secret", "Sub-app about"
+      "Edit board", "Privacy", "Public", "Secret", "Sub-app about",
+      "Edit tags", "Album", "Year", "Tags saved", "Failed to save tags",
+      "Only local MP3 files can be edited"
     };
   }
 
@@ -468,7 +471,9 @@ public class Lang {
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
       "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
-      "Edit board", "Privacy", "Public", "Secret", "Sub-app about"
+      "Edit board", "Privacy", "Public", "Secret", "Sub-app about",
+      "ערוך תגיות", "אלבום", "שנה", "התגיות נשמרו", "שמירת התגיות נכשלה",
+      "ניתן לערוך רק קבצי MP3 מקומיים"
     };
   }
 
@@ -653,7 +658,9 @@ public class Lang {
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
       "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
-      "Edit board", "Privacy", "Public", "Secret", "Sub-app about"
+      "Edit board", "Privacy", "Public", "Secret", "Sub-app about",
+      "Edytuj tagi", "Album", "Rok", "Zapisano tagi", "Nie udało się zapisać tagów",
+      "Tylko lokalne pliki MP3 można edytować"
     };
   }
 
@@ -838,7 +845,9 @@ public class Lang {
       "Digite um nome para o board", "Board criado", "Board renomeado", "Board excluído", "Renomear board",
       "Excluir board", "Excluir o board \"{0}\" do Pinterest?", "Meus boards", "Nenhum board encontrado", "Pinterest: {0}",
       "Salvando no Pinterest...", "Pin salvo no board do Pinterest", "Salvos no Pinterest: {0}/{1}", "Não foi possível salvar no Pinterest", "Este campo é obrigatório",
-      "Editar board", "Privacidade", "Público", "Secreto", "Sobre dos subapps"
+      "Editar board", "Privacidade", "Público", "Secreto", "Sobre dos subapps",
+      "Editar tags", "Álbum", "Ano", "Tags salvas", "Falha ao salvar tags",
+      "Só arquivos MP3 locais podem ser editados"
     };
   }
 
@@ -1023,7 +1032,9 @@ public class Lang {
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
       "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
-      "Edit board", "Privacy", "Public", "Secret", "Sub-app about"
+      "Edit board", "Privacy", "Public", "Secret", "Sub-app about",
+      "Etiketleri düzenle", "Albüm", "Yıl", "Etiketler kaydedildi", "Etiketler kaydedilemedi",
+      "Yalnızca yerel MP3 dosyaları düzenlenebilir"
     };
   }
 
@@ -1208,7 +1219,9 @@ public class Lang {
       "Enter a board name", "Board created", "Board renamed", "Board deleted", "Rename board",
       "Delete board", "Delete the Pinterest board \"{0}\"?", "My boards", "No boards found", "Pinterest: {0}",
       "Saving to Pinterest...", "Pin saved to Pinterest board", "Saved to Pinterest: {0}/{1}", "Could not save to Pinterest", "This field is required",
-      "Edit board", "Privacy", "Public", "Secret", "Sub-app about"
+      "Edit board", "Privacy", "Public", "Secret", "Sub-app about",
+      "Sửa thẻ", "Album", "Năm", "Đã lưu thẻ", "Lưu thẻ thất bại",
+      "Chỉ có thể sửa tệp MP3 cục bộ"
     };
   }
 

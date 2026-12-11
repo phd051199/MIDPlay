@@ -639,6 +639,28 @@ public class DownloadManager {
     }
   }
 
+  /** Updates stored metadata for a downloaded/local file by path. */
+  public boolean updateMetadataByPath(String path, String name, String artist) {
+    invalidateListCaches();
+    if (path == null || path.length() == 0) return false;
+    JSONArray index = getIndex();
+    try {
+      for (int i = 0; i < index.size(); i++) {
+        JSONObject entry = index.getObject(i);
+        if (path.equals(entry.getString("path", ""))) {
+          if (name != null && name.length() > 0) entry.put("name", name);
+          if (artist != null && artist.length() > 0) entry.put("artist", artist);
+          if (saveIndex()) return true;
+          reloadIndex();
+          return false;
+        }
+      }
+    } catch (Exception e) {
+      reloadIndex();
+    }
+    return false;
+  }
+
   public boolean linkLocalFile(String path, String url, String thumb, String name, String artist) {
     invalidateListCaches();
     if (path == null || path.length() == 0 || !exists(path)) {

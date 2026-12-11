@@ -1036,5 +1036,13 @@
   "pinterest.board_privacy": "Privacy",
   "pinterest.board_public": "Public",
   "pinterest.board_secret": "Secret",
-  "menu.subapps_about": "Sub-app about"
+  "menu.subapps_about": "Sub-app about",
+  "tags": {
+    "edit": "Edit tags",
+    "album": "Album",
+    "year": "Year",
+    "saved": "Tags saved",
+    "save_failed": "Failed to save tags",
+    "not_mp3": "Only local MP3 files can be edited"
+  }
 }

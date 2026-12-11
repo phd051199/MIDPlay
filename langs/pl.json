@@ -924,5 +924,13 @@
     "settings_title": "Ustawienia YouTube",
     "region": "Kraj wyszukiwania",
     "region_auto": "Automatycznie (domyślne ustawienie witryny)"
+  },
+  "tags": {
+    "edit": "Edytuj tagi",
+    "album": "Album",
+    "year": "Rok",
+    "saved": "Zapisano tagi",
+    "save_failed": "Nie udało się zapisać tagów",
+    "not_mp3": "Tylko lokalne pliki MP3 można edytować"
   }
 }

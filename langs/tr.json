@@ -924,5 +924,13 @@
     "settings_title": "YouTube ayarları",
     "region": "Arama ülkesi",
     "region_auto": "Otomatik (site varsayılanı)"
+  },
+  "tags": {
+    "edit": "Etiketleri düzenle",
+    "album": "Albüm",
+    "year": "Yıl",
+    "saved": "Etiketler kaydedildi",
+    "save_failed": "Etiketler kaydedilemedi",
+    "not_mp3": "Yalnızca yerel MP3 dosyaları düzenlenebilir"
   }
 }
