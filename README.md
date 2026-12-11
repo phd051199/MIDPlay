@@ -19,7 +19,7 @@ An online music player and offline toolkit for J2ME (Java ME) devices — CLDC 1
 
 ## Fork Features
 
-This fork builds on upstream MIDPlay 1.7.1:
+This fork builds on upstream MIDPlay 1.7.2:
 
 - **Downloads** — save tracks to the memory card for offline playback, with a download queue, bulk selection, reordering, deletion and a configurable folder (JSR-75).
 - **File explorer** — browse and search storage, rename and delete files, jump to a path, preview text and images, play local audio, and add local tracks to playlists.

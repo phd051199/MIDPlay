@@ -812,7 +812,7 @@ public class MIDPlay extends MIDlet implements MainMenuScreen.MenuHost, MP.Host,
     f.append("Author: " + getAppProperty("MIDlet-Vendor") + "\n");
     f.append("Maintained by: Mr Lima\n");
     f.append("Contributors: " + "symbuzzer, GoldenDragon, Spajciuch, gtrxAC\n");
-    f.append("This fork is based on MIDPlay 1.7.1\n");
+    f.append("This fork is based on MIDPlay 1.7.2\n");
 
     final Command subappsCmd = new Command(Lang.tr("menu.subapps_about"), Command.SCREEN, 1);
     f.addCommand(subappsCmd);
