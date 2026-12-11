@@ -33,9 +33,7 @@ public abstract class NetworkOperation {
     if (this.network != null) {
       this.network.cancel();
     }
-    if (this.thread != null) {
-      this.thread.interrupt();
-    }
+    Utils.interruptQuietly(this.thread);
   }
 
   protected boolean isStopped() {

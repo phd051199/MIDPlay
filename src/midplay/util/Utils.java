@@ -430,6 +430,19 @@ public class Utils {
     return (tenths / 10L) + "." + (tenths % 10L);
   }
 
+  // BlackBerry's VM throws IllegalThreadStateException from interrupt() when it cannot
+  // interrupt a thread (e.g. one that already finished). Interrupting is only a hint here,
+  // so skip finished threads and never let that exception escape.
+  public static void interruptQuietly(Thread thread) {
+    if (thread == null || !thread.isAlive()) {
+      return;
+    }
+    try {
+      thread.interrupt();
+    } catch (IllegalThreadStateException e) {
+    }
+  }
+
   public static void closePlayerQuietly(Player player, PlayerListener listener) {
     if (player == null) {
       return;
