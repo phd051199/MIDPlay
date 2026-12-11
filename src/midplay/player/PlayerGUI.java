@@ -1274,11 +1274,8 @@ public class PlayerGUI implements PlayerListener {
 
   synchronized void resetPlaybackStateLocked() {
     invalidateSessionLocked();
-    Thread pendingLoad = loadThread;
-    if (pendingLoad != null) {
-      pendingLoad.interrupt();
-      loadThread = null;
-    }
+    Utils.interruptQuietly(loadThread);
+    loadThread = null;
     loading = false;
     handlingTrackEnd = false;
     sessionUsedInputStream = false;
