@@ -3,7 +3,6 @@ package midplay.store;
 import cc.nnproject.json.JSON;
 import cc.nnproject.json.JSONArray;
 import cc.nnproject.json.JSONObject;
-import javax.microedition.rms.RecordStoreException;
 import midplay.model.Playlist;
 import midplay.model.RecentItem;
 import midplay.model.Track;
@@ -38,7 +37,7 @@ public class RecentManager {
   }
 
   public void recordTrack(Track track) {
-    if (track == null) {
+    if (track == null || HistoryPrivacy.isAnonymous()) {
       return;
     }
     JSONArray arr = items();
@@ -75,6 +74,9 @@ public class RecentManager {
   }
 
   private void record(int type, String key, JSONObject data) {
+    if (HistoryPrivacy.isAnonymous()) {
+      return;
+    }
     String dedup = type + ":" + (key == null ? "" : key);
     JSONArray arr = items();
     JSONArray next = new JSONArray();
@@ -95,6 +97,9 @@ public class RecentManager {
   }
 
   public RecentItem[] getItems() {
+    if (HistoryPrivacy.isAnonymous()) {
+      return new RecentItem[0];
+    }
     JSONArray arr = items();
     RecentItem[] result = new RecentItem[arr.size()];
     int n = 0;
@@ -127,18 +132,12 @@ public class RecentManager {
 
   public void clear() {
     cached = new JSONArray();
-    try {
-      storage.save("[]");
-    } catch (RecordStoreException e) {
-    }
+    storage.saveAsync("[]");
   }
 
   private void save(JSONArray arr) {
     cached = arr;
-    try {
-      storage.save(arr.toString());
-    } catch (RecordStoreException e) {
-    }
+    storage.saveAsync(arr.toString());
   }
 
   public void close() {

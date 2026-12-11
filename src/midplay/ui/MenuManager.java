@@ -54,7 +54,93 @@ public class MenuManager {
               item.getString("key"), item.getInt("order"), item.getBoolean("enabled", true));
       menuItems.addElement(menuItem);
     }
+    removeMenuItem(Configuration.MENU_OPEN_URI);
+    removeMenuItem(Configuration.MENU_NOW_PLAYING);
+    // Leftover from an intermediate build that grouped web services in a "Web" submenu.
+    removeMenuItem("menu.web");
+    // The stopwatch menu entry was removed from the app.
+    removeMenuItem("menu.timer");
+    // The speed test menu entry was removed from the app.
+    removeMenuItem("menu.speedtest");
+    // The Wikipedia and weather sections were removed from the app.
+    removeMenuItem("menu.wikipedia");
+    removeMenuItem("menu.weather");
+    // The RSS reader was removed from the app.
+    removeMenuItem("menu.rss");
+    // The listening statistics screen was removed from the app.
+    removeMenuItem("menu.stats");
+    // Bluesky was removed.
+    removeMenuItem("menu.bluesky");
+    boolean hadReddit = hasMenuItem(Configuration.MENU_REDDIT);
+    boolean hadYoutube = hasMenuItem(Configuration.MENU_YOUTUBE);
+    boolean hadDiscord = hasMenuItem(Configuration.MENU_DISCORD);
+    boolean hadDiscofi = hasMenuItem(Configuration.MENU_DISCOFI);
+    boolean hadOpenTTY = hasMenuItem(Configuration.MENU_OPENTTY);
     ensureDefaultItemsPresent();
+    // On upgrades, slot Reddit in right after Pinterest without touching the rest
+    // of the user's custom arrangement.
+    if (!hadReddit) {
+      insertAfterAnchor(Configuration.MENU_REDDIT, Configuration.MENU_PINTEREST);
+    }
+    // YouTube follows Reddit on the first run after the update.
+    if (!hadYoutube) {
+      insertAfterAnchor(Configuration.MENU_YOUTUBE, Configuration.MENU_REDDIT);
+    }
+    // Discord follows GitHub on the first run after the update.
+    if (!hadDiscord) {
+      insertAfterAnchor(Configuration.MENU_DISCORD, Configuration.MENU_GITHUB);
+    }
+    // OpenTTY follows Discord on the first run after the update.
+    if (!hadOpenTTY) {
+      insertAfterAnchor(Configuration.MENU_OPENTTY, Configuration.MENU_DISCORD);
+    }
+    // Discofi sits next to the legacy Discord client without replacing it.
+    if (!hadDiscofi) {
+      insertAfterAnchor(Configuration.MENU_DISCOFI, Configuration.MENU_DISCORD);
+    }
+  }
+
+  /**
+   * Places {@code key} right after {@code anchorKey} by nudging the order of the
+   * entries below the anchor down by one. Unlike a full renumbering this never
+   * rebuilds the menu from scratch, so the user's own ordering is preserved.
+   */
+  private void insertAfterAnchor(String key, String anchorKey) {
+    MenuItem inserted = null;
+    MenuItem anchor = null;
+    for (int i = 0; i < menuItems.size(); i++) {
+      MenuItem item = (MenuItem) menuItems.elementAt(i);
+      if (key.equals(item.key)) {
+        inserted = item;
+      } else if (anchorKey.equals(item.key)) {
+        anchor = item;
+      }
+    }
+    if (inserted == null || anchor == null) {
+      return;
+    }
+    int anchorOrder = anchor.order;
+    for (int i = 0; i < menuItems.size(); i++) {
+      MenuItem item = (MenuItem) menuItems.elementAt(i);
+      if (item != inserted && item.order > anchorOrder) {
+        item.order++;
+      }
+    }
+    inserted.order = anchorOrder + 1;
+    saveMenuConfig();
+  }
+
+  private void removeMenuItem(String key) {
+    boolean removed = false;
+    for (int i = menuItems.size() - 1; i >= 0; i--) {
+      if (key.equals(((MenuItem) menuItems.elementAt(i)).key)) {
+        menuItems.removeElementAt(i);
+        removed = true;
+      }
+    }
+    if (removed) {
+      saveMenuConfig();
+    }
   }
 
   private void ensureDefaultItemsPresent() {
@@ -95,9 +181,22 @@ public class MenuManager {
     defaultConfig.add(createMenuItem(Configuration.MENU_FAVORITES, 2, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_DISCOVER_PLAYLISTS, 3, true));
     defaultConfig.add(createMenuItem(Configuration.MENU_RECENT, 4, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_EQUALIZER, 5, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_SETTINGS, 6, true));
-    defaultConfig.add(createMenuItem(Configuration.MENU_ABOUT, 7, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_DOWNLOADS, 6, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_FILES, 7, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_EQUALIZER, 8, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_MPGRAM, 9, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_NOTES, 10, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_TASKS, 11, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_WATTPAD, 12, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_PINTEREST, 13, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_REDDIT, 14, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_YOUTUBE, 15, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_SETTINGS, 16, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_GITHUB, 17, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_DISCORD, 18, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_DISCOFI, 19, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_OPENTTY, 20, true));
+    defaultConfig.add(createMenuItem(Configuration.MENU_ABOUT, 21, true));
     return defaultConfig;
   }
 
@@ -133,10 +232,7 @@ public class MenuManager {
     }
     Runnable action = (Runnable) actions.get(key);
     if (action != null) {
-      try {
-        action.run();
-      } catch (Exception e) {
-      }
+      action.run();
     }
   }
 
@@ -187,6 +283,7 @@ public class MenuManager {
       }
     }
   }
+
 
   public MenuItem[] getAllMenuItems() {
     return collectMenuItems(false);

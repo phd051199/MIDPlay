@@ -6,6 +6,7 @@ import javax.microedition.lcdui.ChoiceGroup;
 import javax.microedition.lcdui.Command;
 import javax.microedition.lcdui.Displayable;
 import javax.microedition.lcdui.Image;
+import javax.microedition.lcdui.TextField;
 import javax.microedition.rms.RecordStoreException;
 import midplay.MIDPlay;
 import midplay.net.ThemeColorOperation;
@@ -27,22 +28,40 @@ public final class SettingsScreen extends BaseForm {
   private ChoiceGroup languageGroup;
   private ChoiceGroup themeModeGroup;
   private ChoiceGroup themeColorGroup;
+  private ChoiceGroup serviceGroup;
   private ChoiceGroup qualityGroup;
+  private ChoiceGroup imageProxyGroup;
   private ChoiceGroup togglesGroup;
   private ChoiceGroup playerMethodGroup;
+  private TextField downloadPathField;
+  private TextField proxyField;
   private int autoUpdateIndex;
   private int saveLastSessionIndex;
+  private int mpgramAutoLoginIndex;
+  private int discordAutoPrepareIndex;
   private int blackberryWifiIndex = -1;
   private int thumbnailsIndex;
+  private int abLoopFeatureIndex;
+  private int anonymousModeIndex;
+  private int proxyHttpsLinksIndex;
 
   private String currentLanguage;
   private String currentThemeMode;
+  private String currentService;
   private String currentQuality;
+  private String currentImageProxy;
+  private String savedProxy;
   private int currentAutoUpdate;
   private int currentBlackberryWifi;
   private int currentSaveLastSession;
+  private int currentMpgramAutoLogin;
+  private int currentDiscordAutoPrepare;
   private int currentThumbnails;
+  private int currentAbLoopFeature;
+  private int currentAnonymousMode;
+  private int currentProxyHttpsLinks;
   private String currentPlayerMethod;
+  private String currentDownloadPath;
   private int currentColorIndex;
 
   public SettingsScreen(Navigator navigator, Listener listener) {
@@ -86,8 +105,19 @@ public final class SettingsScreen extends BaseForm {
     if (currentColorIndex != themeColorGroup.getSelectedIndex()) {
       return true;
     }
+    if (!currentService.equals(
+        getSelected(serviceGroup, Configuration.ALL_SERVICES, Configuration.SERVICE_NCT))) {
+      return true;
+    }
     if (!currentQuality.equals(
         getSelected(qualityGroup, Configuration.ALL_QUALITIES, Configuration.QUALITY_128))) {
+      return true;
+    }
+    if (!currentImageProxy.equals(
+        getSelected(
+            imageProxyGroup,
+            Configuration.ALL_IMAGE_PROXIES,
+            Configuration.DEFAULT_IMAGE_PROXY))) {
       return true;
     }
     if (!currentPlayerMethod.equals(
@@ -95,6 +125,17 @@ public final class SettingsScreen extends BaseForm {
             playerMethodGroup,
             Configuration.ALL_PLAYER_METHODS,
             settingsManager.getDefaultPlayerMethod()))) {
+      return true;
+    }
+    String pathValue = downloadPathField.getString().trim();
+    if (!currentDownloadPath.equals(pathValue)) {
+      return true;
+    }
+    if (!savedProxy.equals(proxyField.getString().trim())) {
+      return true;
+    }
+    if ((currentProxyHttpsLinks == Configuration.PROXY_HTTPS_LINKS_ON)
+        != togglesGroup.isSelected(proxyHttpsLinksIndex)) {
       return true;
     }
     if ((currentAutoUpdate == Configuration.AUTO_UPDATE_ENABLED)
@@ -105,8 +146,24 @@ public final class SettingsScreen extends BaseForm {
         != togglesGroup.isSelected(saveLastSessionIndex)) {
       return true;
     }
+    if ((currentMpgramAutoLogin == Configuration.MPGRAM_AUTO_LOGIN_ON)
+        != togglesGroup.isSelected(mpgramAutoLoginIndex)) {
+      return true;
+    }
+    if ((currentDiscordAutoPrepare == Configuration.DISCORD_AUTO_PREPARE_ON)
+        != togglesGroup.isSelected(discordAutoPrepareIndex)) {
+      return true;
+    }
     if ((currentThumbnails == Configuration.THUMBNAILS_ON)
         != togglesGroup.isSelected(thumbnailsIndex)) {
+      return true;
+    }
+    if ((currentAbLoopFeature == Configuration.AB_LOOP_FEATURE_ON)
+        != togglesGroup.isSelected(abLoopFeatureIndex)) {
+      return true;
+    }
+    if ((currentAnonymousMode == Configuration.ANONYMOUS_MODE_ON)
+        != togglesGroup.isSelected(anonymousModeIndex)) {
       return true;
     }
     if (blackberryWifiIndex >= 0
@@ -132,7 +189,11 @@ public final class SettingsScreen extends BaseForm {
     themeModeGroup =
         createChoiceGroup(
             "settings.theme_mode", Configuration.ALL_THEME_MODES, "settings.theme_mode_options.");
+    serviceGroup = createChoiceGroup("settings.service", Configuration.ALL_SERVICES, null);
     qualityGroup = createChoiceGroup("settings.audio_quality", Configuration.ALL_QUALITIES, null);
+    imageProxyGroup =
+        createChoiceGroup(
+            "settings.image_proxy", Configuration.ALL_IMAGE_PROXIES, null);
     playerMethodGroup =
         createChoiceGroup(
             "settings.player_method",
@@ -142,7 +203,13 @@ public final class SettingsScreen extends BaseForm {
     togglesGroup = new ChoiceGroup(Lang.tr("settings.options"), ChoiceGroup.MULTIPLE);
     autoUpdateIndex = togglesGroup.append(Lang.tr("settings.check_update"), null);
     saveLastSessionIndex = togglesGroup.append(Lang.tr("settings.save_last_session"), null);
+    mpgramAutoLoginIndex = togglesGroup.append(Lang.tr("settings.mpgram_auto_login"), null);
+    discordAutoPrepareIndex = togglesGroup.append(Lang.tr("settings.discord_auto_prepare"), null);
     thumbnailsIndex = togglesGroup.append(Lang.tr("settings.load_thumbnails"), null);
+    abLoopFeatureIndex = togglesGroup.append(Lang.tr("settings.ab_loop"), null);
+    anonymousModeIndex = togglesGroup.append(Lang.tr("settings.anonymous_mode"), null);
+    proxyHttpsLinksIndex =
+        togglesGroup.append(Lang.tr("settings.proxy_https_links"), null);
     if (Utils.isBlackberry) {
       blackberryWifiIndex = togglesGroup.append(Lang.tr("settings.use_wifi"), null);
     }
@@ -156,9 +223,28 @@ public final class SettingsScreen extends BaseForm {
     append(languageGroup);
     append(themeModeGroup);
     append(themeColorGroup);
+    append(serviceGroup);
     append(qualityGroup);
+    append(imageProxyGroup);
     append(playerMethodGroup);
     append(togglesGroup);
+
+    downloadPathField =
+        new TextField(
+            Lang.tr("settings.download_path"),
+            settingsManager.getCurrentDownloadPath(),
+            256,
+            TextField.URL);
+    append(downloadPathField);
+
+    // Also used by Wattpad; keeping one field avoids conflicting proxy URLs.
+    proxyField =
+        new TextField(
+            Lang.tr("settings.proxy_url"),
+            settingsManager.getCurrentHttpProxy(),
+            256,
+            TextField.URL);
+    append(proxyField);
   }
 
   private ChoiceGroup createChoiceGroup(
@@ -175,12 +261,21 @@ public final class SettingsScreen extends BaseForm {
   private void loadSettings() {
     currentLanguage = settingsManager.getCurrentLanguage();
     currentThemeMode = settingsManager.getCurrentThemeMode();
+    currentService = settingsManager.getCurrentService();
     currentQuality = settingsManager.getCurrentQuality();
+    currentImageProxy = settingsManager.getCurrentImageProxy();
+    savedProxy = settingsManager.getCurrentHttpProxy();
     currentAutoUpdate = settingsManager.getCurrentAutoUpdate();
     currentBlackberryWifi = settingsManager.getCurrentBlackberryWifi();
     currentSaveLastSession = settingsManager.getCurrentSaveLastSession();
+    currentMpgramAutoLogin = settingsManager.getCurrentMpgramAutoLogin();
+    currentDiscordAutoPrepare = settingsManager.getCurrentDiscordAutoPrepare();
     currentThumbnails = settingsManager.getCurrentThumbnails();
+    currentAbLoopFeature = settingsManager.getCurrentAbLoopFeature();
+    currentAnonymousMode = settingsManager.getCurrentAnonymousMode();
+    currentProxyHttpsLinks = settingsManager.getCurrentProxyHttpsLinks();
     currentPlayerMethod = settingsManager.getCurrentPlayerMethod();
+    currentDownloadPath = settingsManager.getCurrentDownloadPath();
     currentColorIndex = settingsManager.getSavedColorIndex();
     selectChoice(languageGroup, availableLanguages, currentLanguage);
     selectChoice(themeModeGroup, Configuration.ALL_THEME_MODES, currentThemeMode);
@@ -188,18 +283,37 @@ public final class SettingsScreen extends BaseForm {
         themeColorGroup,
         Configuration.THEME_COLOR_NAMES,
         Configuration.THEME_COLOR_NAMES[currentColorIndex]);
+    selectChoice(serviceGroup, Configuration.ALL_SERVICES, currentService);
     selectChoice(qualityGroup, Configuration.ALL_QUALITIES, currentQuality);
+    selectChoice(
+        imageProxyGroup,
+        Configuration.ALL_IMAGE_PROXIES,
+        settingsManager.getCurrentImageProxy());
     selectChoice(playerMethodGroup, Configuration.ALL_PLAYER_METHODS, currentPlayerMethod);
     togglesGroup.setSelectedIndex(
         autoUpdateIndex, currentAutoUpdate == Configuration.AUTO_UPDATE_ENABLED);
     togglesGroup.setSelectedIndex(
         saveLastSessionIndex, currentSaveLastSession == Configuration.SAVE_LAST_SESSION_ON);
     togglesGroup.setSelectedIndex(
+        mpgramAutoLoginIndex, currentMpgramAutoLogin == Configuration.MPGRAM_AUTO_LOGIN_ON);
+    togglesGroup.setSelectedIndex(
+        discordAutoPrepareIndex,
+        currentDiscordAutoPrepare == Configuration.DISCORD_AUTO_PREPARE_ON);
+    togglesGroup.setSelectedIndex(
         thumbnailsIndex, currentThumbnails == Configuration.THUMBNAILS_ON);
+    togglesGroup.setSelectedIndex(
+        abLoopFeatureIndex, currentAbLoopFeature == Configuration.AB_LOOP_FEATURE_ON);
+    togglesGroup.setSelectedIndex(
+        anonymousModeIndex, currentAnonymousMode == Configuration.ANONYMOUS_MODE_ON);
+    togglesGroup.setSelectedIndex(
+        proxyHttpsLinksIndex,
+        currentProxyHttpsLinks == Configuration.PROXY_HTTPS_LINKS_ON);
     if (blackberryWifiIndex >= 0) {
       togglesGroup.setSelectedIndex(
           blackberryWifiIndex, currentBlackberryWifi == Configuration.BLACKBERRY_WIFI_ON);
     }
+    downloadPathField.setString(currentDownloadPath);
+    proxyField.setString(savedProxy);
   }
 
   private void selectChoice(ChoiceGroup group, String[] values, String target) {
@@ -212,10 +326,15 @@ public final class SettingsScreen extends BaseForm {
   }
 
   private void saveSettings() {
+    boolean batchActive = false;
     try {
+      settingsManager.beginBatch();
+      batchActive = true;
       String selectedLang = getSelected(languageGroup, availableLanguages, "en");
       String selectedThemeMode =
           getSelected(themeModeGroup, Configuration.ALL_THEME_MODES, Configuration.THEME_LIGHT);
+      String selectedService =
+          getSelected(serviceGroup, Configuration.ALL_SERVICES, Configuration.SERVICE_NCT);
       String selectedQuality =
           getSelected(qualityGroup, Configuration.ALL_QUALITIES, Configuration.QUALITY_128);
       String selectedPlayerMethod =
@@ -231,10 +350,30 @@ public final class SettingsScreen extends BaseForm {
           togglesGroup.isSelected(saveLastSessionIndex)
               ? Configuration.SAVE_LAST_SESSION_ON
               : Configuration.SAVE_LAST_SESSION_OFF;
+      int selectedMpgramAutoLogin =
+          togglesGroup.isSelected(mpgramAutoLoginIndex)
+              ? Configuration.MPGRAM_AUTO_LOGIN_ON
+              : Configuration.MPGRAM_AUTO_LOGIN_OFF;
+      int selectedDiscordAutoPrepare =
+          togglesGroup.isSelected(discordAutoPrepareIndex)
+              ? Configuration.DISCORD_AUTO_PREPARE_ON
+              : Configuration.DISCORD_AUTO_PREPARE_OFF;
       int selectedThumbnails =
           togglesGroup.isSelected(thumbnailsIndex)
               ? Configuration.THUMBNAILS_ON
               : Configuration.THUMBNAILS_OFF;
+      int selectedAbLoop =
+          togglesGroup.isSelected(abLoopFeatureIndex)
+              ? Configuration.AB_LOOP_FEATURE_ON
+              : Configuration.AB_LOOP_FEATURE_OFF;
+      int selectedAnonymousMode =
+          togglesGroup.isSelected(anonymousModeIndex)
+              ? Configuration.ANONYMOUS_MODE_ON
+              : Configuration.ANONYMOUS_MODE_OFF;
+      int selectedProxyHttpsLinks =
+          togglesGroup.isSelected(proxyHttpsLinksIndex)
+              ? Configuration.PROXY_HTTPS_LINKS_ON
+              : Configuration.PROXY_HTTPS_LINKS_OFF;
       int selectedBlackberryWifi =
           blackberryWifiIndex >= 0 && togglesGroup.isSelected(blackberryWifiIndex)
               ? Configuration.BLACKBERRY_WIFI_ON
@@ -248,9 +387,22 @@ public final class SettingsScreen extends BaseForm {
       }
       boolean hasColorChange = currentColorIndex != selectedThemeColor;
       boolean hasModeChange = !currentThemeMode.equals(selectedThemeMode);
+      if (!currentService.equals(selectedService)) {
+        hasChanges = true;
+        settingsManager.saveService(selectedService);
+      }
       if (!currentQuality.equals(selectedQuality)) {
         hasChanges = true;
         settingsManager.saveQuality(selectedQuality);
+      }
+      String selectedImageProxy =
+          getSelected(
+              imageProxyGroup,
+              Configuration.ALL_IMAGE_PROXIES,
+              Configuration.DEFAULT_IMAGE_PROXY);
+      if (!currentImageProxy.equals(selectedImageProxy)) {
+        hasChanges = true;
+        settingsManager.saveImageProxy(selectedImageProxy);
       }
       if (currentAutoUpdate != selectedAutoUpdate) {
         hasChanges = true;
@@ -260,9 +412,29 @@ public final class SettingsScreen extends BaseForm {
         hasChanges = true;
         settingsManager.saveSaveLastSession(selectedSaveLastSession);
       }
+      if (currentMpgramAutoLogin != selectedMpgramAutoLogin) {
+        hasChanges = true;
+        settingsManager.saveMpgramAutoLogin(selectedMpgramAutoLogin);
+      }
+      if (currentDiscordAutoPrepare != selectedDiscordAutoPrepare) {
+        hasChanges = true;
+        settingsManager.saveDiscordAutoPrepare(selectedDiscordAutoPrepare);
+      }
       if (currentThumbnails != selectedThumbnails) {
         hasChanges = true;
         settingsManager.saveThumbnails(selectedThumbnails);
+      }
+      if (currentAbLoopFeature != selectedAbLoop) {
+        hasChanges = true;
+        settingsManager.saveAbLoopFeature(selectedAbLoop);
+      }
+      if (currentAnonymousMode != selectedAnonymousMode) {
+        hasChanges = true;
+        settingsManager.saveAnonymousMode(selectedAnonymousMode);
+      }
+      if (currentProxyHttpsLinks != selectedProxyHttpsLinks) {
+        hasChanges = true;
+        settingsManager.saveProxyHttpsLinks(selectedProxyHttpsLinks);
       }
       if (currentBlackberryWifi != selectedBlackberryWifi) {
         hasChanges = true;
@@ -272,6 +444,22 @@ public final class SettingsScreen extends BaseForm {
         hasChanges = true;
         settingsManager.savePlayerMethod(selectedPlayerMethod);
       }
+      String selectedDownloadPath = downloadPathField.getString().trim();
+      if (selectedDownloadPath.length() == 0) {
+        selectedDownloadPath = Configuration.DEFAULT_DOWNLOAD_PATH;
+      }
+      if (!currentDownloadPath.equals(selectedDownloadPath)) {
+        hasChanges = true;
+        settingsManager.saveDownloadPath(selectedDownloadPath);
+      }
+      String selectedProxy = proxyField.getString().trim();
+      if (!savedProxy.equals(selectedProxy)) {
+        hasChanges = true;
+        settingsManager.saveHttpProxy(selectedProxy);
+      }
+
+      settingsManager.endBatch();
+      batchActive = false;
 
       if (hasColorChange || hasModeChange) {
         hasChanges = true;
@@ -283,6 +471,14 @@ public final class SettingsScreen extends BaseForm {
       }
     } catch (RecordStoreException e) {
       navigator.showAlert(Lang.tr("settings.error.save_failed"), AlertType.ERROR);
+    } finally {
+      if (batchActive) {
+        try {
+          settingsManager.endBatch();
+        } catch (RecordStoreException ignored) {
+          // The outer error above already reports a failed save.
+        }
+      }
     }
   }
 

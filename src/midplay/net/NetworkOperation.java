@@ -12,10 +12,20 @@ public abstract class NetworkOperation {
     this.thread =
         new Thread() {
           public void run() {
-            execute();
+            try {
+              execute();
+            } catch (Throwable t) {
+              if (t instanceof Exception) {
+                onError((Exception) t);
+              }
+            }
           }
         };
     this.thread.start();
+  }
+
+  public boolean isRunning() {
+    return thread != null && thread.isAlive();
   }
 
   public void stop() {

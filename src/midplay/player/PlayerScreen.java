@@ -10,8 +10,11 @@ import javax.microedition.lcdui.Graphics;
 import midplay.model.Track;
 import midplay.model.Tracks;
 import midplay.store.Configuration;
+import midplay.store.SettingsManager;
 import midplay.ui.Commands;
 import midplay.ui.Navigator;
+import midplay.ui.screen.AbLoopScreen;
+import midplay.ui.screen.LyricsScreen;
 import midplay.ui.screen.PlaylistPickerScreen;
 import midplay.ui.screen.QueueTrackListScreen;
 import midplay.ui.screen.SleepTimerScreen;
@@ -88,6 +91,7 @@ public final class PlayerScreen extends Canvas
 
   private static final int SEEK_REPEAT_THRESHOLD = 2;
   private static final long SEEK_STEP_MICROS = 2000000L;
+  private static final long NUMERIC_SEEK_STEP_MICROS = 10000000L;
   private int heldKey;
   private int heldAction;
   private int heldRepeatCount;
@@ -146,6 +150,7 @@ public final class PlayerScreen extends Canvas
       Commands.playerVolume(),
       Commands.playerAddToPlaylist(),
       Commands.playerShowPlaylist(),
+      Commands.playerLyrics(),
       Commands.playerRepeat(),
       Commands.playerShuffle()
     };
@@ -159,17 +164,44 @@ public final class PlayerScreen extends Canvas
     }
 
     if (add) {
+      syncAbLoopCommands(true);
       updateSleepTimerCommands();
       navNextAdded = false;
       navPrevAdded = false;
       updateNavCommands();
     } else {
+      syncAbLoopCommands(false);
       removeSleepTimerCommand();
       removeCommand(Commands.playerNext());
       removeCommand(Commands.playerPrevious());
       navNextAdded = false;
       navPrevAdded = false;
     }
+  }
+
+  private boolean abLoopCommandsAdded = false;
+
+
+  private void syncAbLoopCommands(boolean screenVisible) {
+    boolean want = screenVisible && SettingsManager.getInstance().isAbLoopEnabled();
+    if (want == abLoopCommandsAdded) {
+      return;
+    }
+    Command[] loopCommands = {
+      Commands.playerLoopSetA(),
+      Commands.playerLoopSetB(),
+      Commands.playerLoopToggle(),
+      Commands.playerLoopDefine(),
+      Commands.playerLoopClear()
+    };
+    for (int i = 0; i < loopCommands.length; i++) {
+      if (want) {
+        addCommand(loopCommands[i]);
+      } else {
+        removeCommand(loopCommands[i]);
+      }
+    }
+    abLoopCommandsAdded = want;
   }
 
   public void addCommands() {
@@ -181,6 +213,7 @@ public final class PlayerScreen extends Canvas
   }
 
   public void showNotify() {
+    syncAbLoopCommands(true);
     getPlayerGUI().resumeRepaintTimer();
     if (!albumArtLoader.albumArtLoaded && albumArtLoader.canLoadAlbumArt()) {
       albumArtLoader.loadAlbumArt();
@@ -296,6 +329,28 @@ public final class PlayerScreen extends Canvas
 
   protected void keyPressed(int keycode) {
     try {
+      if (keycode == KEY_NUM1) {
+        skipBy(-NUMERIC_SEEK_STEP_MICROS);
+        return;
+      }
+      if (keycode == KEY_NUM3) {
+        skipBy(NUMERIC_SEEK_STEP_MICROS);
+        return;
+      }
+      if (SettingsManager.getInstance().isAbLoopEnabled()) {
+        if (keycode == KEY_NUM7) {
+          markLoopA();
+          return;
+        }
+        if (keycode == KEY_NUM9) {
+          markLoopB();
+          return;
+        }
+        if (keycode == KEY_NUM0) {
+          toggleAbLoop();
+          return;
+        }
+      }
       int action = getGameAction(keycode);
 
       if (!volumeAlertShowing && (action == Canvas.LEFT || action == Canvas.RIGHT)) {
@@ -398,6 +453,26 @@ public final class PlayerScreen extends Canvas
     }
   }
 
+  private void skipBy(long delta) {
+    PlayerGUI gui = getPlayerGUI();
+    long target = gui.getCurrentTime() + delta;
+    if (target < 0) {
+      target = 0;
+    }
+    long duration = gui.getDuration();
+    if (duration > 0 && target > duration) {
+      target = duration;
+    }
+    boolean wasPlaying = gui.isPlaying();
+    if (wasPlaying) {
+      gui.pause();
+    }
+    gui.seek(target);
+    if (wasPlaying) {
+      gui.play();
+    }
+  }
+
   protected void pointerPressed(int x, int y) {
     if (!touchSupported) {
       return;
@@ -474,10 +549,22 @@ public final class PlayerScreen extends Canvas
       addCurrentTrackToPlaylist();
     } else if (c == Commands.playerShowPlaylist()) {
       showCurrentPlaylist();
+    } else if (c == Commands.playerLyrics()) {
+      showLyrics();
     } else if (c == Commands.playerSleepTimer()) {
       showSleepTimerDialog();
     } else if (c == Commands.playerCancelTimer()) {
       handleCancelTimerCommand();
+    } else if (c == Commands.playerLoopSetA()) {
+      markLoopA();
+    } else if (c == Commands.playerLoopSetB()) {
+      markLoopB();
+    } else if (c == Commands.playerLoopToggle()) {
+      toggleAbLoop();
+    } else if (c == Commands.playerLoopDefine()) {
+      showAbLoopDialog();
+    } else if (c == Commands.playerLoopClear()) {
+      clearAbLoop();
     }
   }
 
@@ -648,10 +735,14 @@ public final class PlayerScreen extends Canvas
     }
   }
 
+  private void showLyrics() {
+    LyricsScreen.open(navigator, getPlayerGUI().getCurrentTrack());
+  }
+
   private void handleBackCommand() {
     if (volumeAlertShowing) {
       hideVolumeAlert();
-    } else {
+    } else if (!midplay.ui.PlayerNavHelper.handlePlayerBack(navigator)) {
       navigator.back();
     }
   }
@@ -664,11 +755,25 @@ public final class PlayerScreen extends Canvas
   private void toggleRepeat() {
     getPlayerGUI().toggleRepeat();
     updateDisplay();
+    int repeatMode = getPlayerGUI().getRepeatMode();
+    String statusKey = "player.status.repeat_off";
+    if (repeatMode == Configuration.PLAYER_REPEAT_ALL) {
+      statusKey = "player.status.repeat_all";
+    } else if (repeatMode == Configuration.PLAYER_REPEAT_ONE) {
+      statusKey = "player.status.repeat_one";
+    }
+    navigator.showAlert(Lang.tr(statusKey), AlertType.CONFIRMATION);
   }
 
   private void toggleShuffle() {
     getPlayerGUI().toggleShuffle();
     updateDisplay();
+    navigator.showAlert(
+        Lang.tr(
+            getPlayerGUI().isShuffleEnabled()
+                ? "player.status.shuffle_on"
+                : "player.status.shuffle_off"),
+        AlertType.CONFIRMATION);
   }
 
   private void stop() {
@@ -708,6 +813,53 @@ public final class PlayerScreen extends Canvas
 
   private boolean isPlaylistEmpty(Tracks tracks) {
     return tracks == null || tracks.getTracks() == null || tracks.getTracks().length == 0;
+  }
+
+  private void markLoopA() {
+    boolean ok = getPlayerGUI().markLoopA();
+    navigator.showAlert(
+        Lang.tr(ok ? "loop.status.marked_a" : "loop.error.mark"),
+        ok ? AlertType.CONFIRMATION : AlertType.ERROR);
+  }
+
+  private void markLoopB() {
+    boolean ok = getPlayerGUI().markLoopB();
+    navigator.showAlert(
+        Lang.tr(ok ? "loop.status.marked_b" : "loop.error.mark"),
+        ok ? AlertType.CONFIRMATION : AlertType.ERROR);
+  }
+
+  private void toggleAbLoop() {
+    boolean ok = getPlayerGUI().toggleAbLoop();
+    boolean on = getPlayerGUI().getAbLoop().isEnabled();
+    navigator.showAlert(
+        Lang.tr(ok ? (on ? "loop.status.on" : "loop.status.off") : "loop.error.not_ready"),
+        ok ? AlertType.CONFIRMATION : AlertType.ERROR);
+  }
+
+  private void clearAbLoop() {
+    getPlayerGUI().clearAbLoop();
+    navigator.showAlert(Lang.tr("loop.status.cleared"), AlertType.CONFIRMATION);
+  }
+
+  private void showAbLoopDialog() {
+    PlayerGUI gui = getPlayerGUI();
+    AbLoopController loop = gui.getAbLoop();
+    AbLoopScreen screen =
+        new AbLoopScreen(
+            navigator,
+            new AbLoopScreen.AbLoopCallback() {
+              public void onPointsDefined(long a, long b) {
+                if (!getPlayerGUI().setLoopPoints(a, b)) {
+                  navigator.showAlert(Lang.tr("loop.error.span"), AlertType.ERROR);
+                } else {
+                  navigator.showAlert(Lang.tr("loop.status.defined"), AlertType.CONFIRMATION);
+                }
+              }
+            },
+            loop.getPointA(),
+            loop.getPointB());
+    navigator.showDialog(screen);
   }
 
   private void showSleepTimerDialog() {

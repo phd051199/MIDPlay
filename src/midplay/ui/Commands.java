@@ -109,6 +109,10 @@ public class Commands {
     return get("queue.add_all_to_queue", Command.SCREEN, 7);
   }
 
+  public static Command filesRoot() {
+    return get("files.root", Command.SCREEN, 8);
+  }
+
   public static Command queueSort() {
     return get("queue.sort", Command.SCREEN, 5);
   }
@@ -137,6 +141,34 @@ public class Commands {
     return get("menu.now_playing", Command.SCREEN, 12);
   }
 
+  public static Command playerLyrics() {
+    return get("lyrics.command", Command.SCREEN, 6);
+  }
+
+  public static Command playerLoopSetA() {
+    return get("loop.mark_a", Command.SCREEN, 13);
+  }
+
+  public static Command playerLoopSetB() {
+    return get("loop.mark_b", Command.SCREEN, 14);
+  }
+
+  public static Command playerLoopToggle() {
+    return get("loop.toggle", Command.SCREEN, 15);
+  }
+
+  public static Command playerLoopClear() {
+    return get("loop.clear", Command.SCREEN, 16);
+  }
+
+  public static Command playerLoopDefine() {
+    return get("loop.define", Command.SCREEN, 17);
+  }
+
+  public static Command openUri() {
+    return get("menu.open_uri", Command.SCREEN, 0);
+  }
+
   public static Command menuSort() {
     return get("menu.reorder", Command.SCREEN, 1);
   }
@@ -151,6 +183,34 @@ public class Commands {
 
   public static Command details() {
     return get("details.title", Command.ITEM, 2);
+  }
+
+  public static Command download() {
+    return get("download.action", Command.SCREEN, 3);
+  }
+
+  public static Command downloadPlay() {
+    return get("download.play", Command.SCREEN, 2);
+  }
+
+  public static Command downloadDelete() {
+    return get("download.delete", Command.ITEM, 3);
+  }
+
+  public static Command downloadDeleteAll() {
+    return get("download.delete_all", Command.SCREEN, 4);
+  }
+
+  public static Command downloadRefresh() {
+    return get("download.refresh", Command.SCREEN, 5);
+  }
+
+  public static Command downloadLink() {
+    return get("download.link", Command.SCREEN, 6);
+  }
+
+  public static Command downloadLinkManual() {
+    return get("download.link_manual", Command.SCREEN, 7);
   }
 
   private Commands() {}

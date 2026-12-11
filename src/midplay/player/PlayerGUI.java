@@ -12,6 +12,7 @@ import javax.microedition.media.control.VolumeControl;
 import midplay.model.Track;
 import midplay.model.Tracks;
 import midplay.net.MediaHttpClient;
+import midplay.store.AbLoopStore;
 import midplay.store.Configuration;
 import midplay.store.SettingsManager;
 import midplay.util.Lang;
@@ -22,6 +23,7 @@ public class PlayerGUI implements PlayerListener {
   private static final int VOLUME_STEP = 10;
   private static final int MAX_PENDING_TRACK_STEPS = 20;
   private static final long MEDIA_SAMPLE_WINDOW_MS = 1200L;
+  private static final int LOOP_TICK_MS = 150;
 
   private final PlayerScreen parent;
   private final SettingsManager settingsManager;
@@ -45,12 +47,18 @@ public class PlayerGUI implements PlayerListener {
   private Timer mainTimer;
   private TimerTask displayTask;
   private boolean repaintSuppressed = false;
+  private final AbLoopController abLoop = new AbLoopController();
+  /** Key/url da faixa cujo loop esta aplicado agora, para saber quando trocar. */
+  private String abLoopTrackId;
+  private TimerTask loopTask;
+  private volatile boolean loopFiring = false;
 
   private volatile Thread loadThread;
   private TimerTask startWatchdogTask;
 
   private volatile boolean loading = false;
   private boolean destroyed = false;
+  private boolean playbackRequested = false;
   private int playbackSessionId = 0;
   private int playlistGeneration = 0;
   private boolean handlingTrackEnd = false;
@@ -65,6 +73,7 @@ public class PlayerGUI implements PlayerListener {
   private static final int MAX_CONSECUTIVE_PLAYBACK_ERRORS = 3;
 
   private long cachedMediaTimeMicros = 0L;
+  private long lastKnownMediaTimeMicros = 0L;
   private long cachedDurationMicros = 0L;
   private long cachedSampleTimeMs = 0L;
   private int cachedSessionId = -1;
@@ -219,6 +228,7 @@ public class PlayerGUI implements PlayerListener {
     Player currentPlayer;
     synchronized (this) {
       destroyed = false;
+      playbackRequested = true;
       currentPlayer = player;
       if (loading) {
         return;
@@ -234,8 +244,45 @@ public class PlayerGUI implements PlayerListener {
   }
 
   public void pause() {
+    pause(false);
+  }
+
+  public long pauseForInterruption() {
+    boolean shouldResume;
+    synchronized (this) {
+      shouldResume = playbackRequested;
+    }
+    long position = -1L;
+    if (shouldResume) {
+      position = getCurrentTime();
+      synchronized (this) {
+        if (lastKnownMediaTimeMicros > position) {
+          position = lastKnownMediaTimeMicros;
+        }
+      }
+    }
+    pause(shouldResume);
+    deallocate();
+    return position;
+  }
+
+  public void resumeAfterInterruption(long positionMicros) {
+    synchronized (this) {
+      if (destroyed || getCurrentTrackLocked() == null) {
+        return;
+      }
+      pendingResumeSeekMicros = Math.max(0L, positionMicros);
+      playbackRequested = true;
+    }
+    play();
+  }
+
+  private void pause(boolean preservePlaybackRequest) {
     Player currentPlayer;
     synchronized (this) {
+      if (!preservePlaybackRequest) {
+        playbackRequested = false;
+      }
       if (loading) {
         return;
       }
@@ -263,6 +310,7 @@ public class PlayerGUI implements PlayerListener {
   public void stop() {
     synchronized (this) {
       destroyed = false;
+      playbackRequested = false;
       resetCorePlaybackStateLocked();
       loading = false;
     }
@@ -350,6 +398,128 @@ public class PlayerGUI implements PlayerListener {
     }
   }
 
+  public AbLoopController getAbLoop() {
+    return abLoop;
+  }
+
+  public boolean markLoopA() {
+    boolean ok = abLoop.setPointA(getCurrentTime());
+    if (ok) {
+      persistAbLoop();
+    }
+    parent.updateDisplayAsync();
+    return ok;
+  }
+
+  public boolean markLoopB() {
+    boolean ok = abLoop.setPointB(getCurrentTime());
+    if (ok) {
+      persistAbLoop();
+    }
+    parent.updateDisplayAsync();
+    return ok;
+  }
+
+  public boolean setLoopPoints(long aMicros, long bMicros) {
+    boolean ok = abLoop.setPointA(aMicros) && abLoop.setPointB(bMicros);
+    if (!ok) {
+      abLoop.clear();
+      return false;
+    }
+    abLoop.setEnabled(true);
+    restartLoopTimer();
+    persistAbLoop();
+    parent.updateDisplayAsync();
+    return true;
+  }
+
+  public boolean toggleAbLoop() {
+    boolean ok = abLoop.setEnabled(!abLoop.isEnabled());
+    if (ok) {
+      persistAbLoop();
+      restartLoopTimer();
+    }
+    parent.updateDisplayAsync();
+    return ok;
+  }
+
+  public void clearAbLoop() {
+    abLoop.clear();
+    synchronized (this) {
+      stopLoopTaskLocked();
+      abLoopTrackId = null;
+    }
+    Track current = getCurrentTrack();
+    if (current != null) {
+      AbLoopStore.getInstance().remove(current);
+    }
+    parent.updateDisplayAsync();
+  }
+
+  /** Salva o loop atual na faixa corrente, se A e B estiverem definidos. */
+  private void persistAbLoop() {
+    Track current = getCurrentTrack();
+    if (current == null || !abLoop.isReady()) {
+      return;
+    }
+    boolean on = abLoop.isEnabled();
+    synchronized (this) {
+      abLoopTrackId = AbLoopStore.trackId(current);
+    }
+    AbLoopStore.getInstance().save(current, abLoop.getPointA(), abLoop.getPointB(), on);
+  }
+
+  /** Restaura o loop salvo da faixa atual (ou limpa se ela nao tem loop). */
+  private void applyPersistedAbLoopLocked() {
+    Track current = getCurrentTrackLocked();
+    if (current == null) {
+      abLoop.clear();
+      abLoopTrackId = null;
+      stopLoopTaskLocked();
+      return;
+    }
+    String id = AbLoopStore.trackId(current);
+    if (id != null && id.equals(abLoopTrackId) && abLoop.isReady()) {
+      // Mesma faixa com loop ja aplicado: so garante o timer.
+      if (abLoop.isEnabled()) {
+        startLoopTaskLocked();
+      } else {
+        stopLoopTaskLocked();
+      }
+      return;
+    }
+    abLoopTrackId = id;
+    long[] saved = AbLoopStore.getInstance().get(current);
+    if (saved == null) {
+      abLoop.clear();
+      stopLoopTaskLocked();
+      return;
+    }
+    abLoop.clear();
+    boolean ok = abLoop.setPointA(saved[0]) && abLoop.setPointB(saved[1]);
+    if (!ok) {
+      abLoop.clear();
+      stopLoopTaskLocked();
+      return;
+    }
+    abLoop.setEnabled(saved[2] == 1L);
+    if (abLoop.isEnabled()) {
+      startLoopTaskLocked();
+    } else {
+      stopLoopTaskLocked();
+    }
+  }
+
+  private void restartLoopTimer() {
+    synchronized (this) {
+      stopLoopTaskLocked();
+      if (!destroyed && !repaintSuppressed && isPlaying()) {
+        ensureTimerLocked();
+        startLoopTaskLocked();
+      }
+    }
+  }
+
   public void seek(long time) {
     if (time < 0) {
       return;
@@ -367,6 +537,7 @@ public class PlayerGUI implements PlayerListener {
         return;
       }
       currentPlayer = player;
+      lastKnownMediaTimeMicros = time;
     }
     parent.updateDisplayAsync();
     if (currentPlayer == null) {
@@ -468,6 +639,7 @@ public class PlayerGUI implements PlayerListener {
       attached = true;
       synchronized (this) {
         cachedMediaTimeMicros = seekTimeMicros;
+        lastKnownMediaTimeMicros = seekTimeMicros;
         cachedSampleTimeMs = System.currentTimeMillis();
         cachedSessionId = playbackSessionId;
       }
@@ -558,6 +730,7 @@ public class PlayerGUI implements PlayerListener {
       if (estimated < 0L) {
         estimated = 0L;
       }
+      rememberMediaTime(estimated);
       return estimated;
     }
 
@@ -574,12 +747,25 @@ public class PlayerGUI implements PlayerListener {
     synchronized (this) {
       if (sessionId == playbackSessionId) {
         cachedMediaTimeMicros = sampledTime;
+        if (sampledTime > lastKnownMediaTimeMicros) {
+          lastKnownMediaTimeMicros = sampledTime;
+        }
         cachedDurationMicros = sampledDuration;
         cachedSampleTimeMs = now;
         cachedSessionId = playbackSessionId;
       }
     }
     return sampledTime;
+  }
+
+  private synchronized void rememberMediaTime(long time) {
+    if (time > lastKnownMediaTimeMicros) {
+      lastKnownMediaTimeMicros = time;
+    }
+  }
+
+  public synchronized long getLastKnownMediaTime() {
+    return lastKnownMediaTimeMicros;
   }
 
   private long extrapolate(
@@ -761,8 +947,56 @@ public class PlayerGUI implements PlayerListener {
       deferredResumeSeekMicros = -1;
     }
     if (target > 0) {
-      seek(target);
+      if (getDuration() > 0L) {
+        seek(target);
+      } else {
+        waitForResumeDuration(sessionId, target);
+      }
     }
+  }
+
+  private void waitForResumeDuration(final int sessionId, final long target) {
+    Thread resumeThread =
+        new Thread(
+            new Runnable() {
+              public void run() {
+                for (int attempt = 0; attempt < 40; attempt++) {
+                  if (!isSessionActive(sessionId)) {
+                    return;
+                  }
+                  if (getDuration() > 0L) {
+                    seek(target);
+                    return;
+                  }
+                  try {
+                    Thread.sleep(250L);
+                  } catch (InterruptedException e) {
+                    return;
+                  }
+                }
+                Player currentPlayer;
+                synchronized (PlayerGUI.this) {
+                  if (!isSessionActiveLocked(sessionId)) {
+                    return;
+                  }
+                  currentPlayer = player;
+                }
+                if (currentPlayer != null) {
+                  try {
+                    currentPlayer.setMediaTime(target);
+                    synchronized (PlayerGUI.this) {
+                      cachedMediaTimeMicros = target;
+                      lastKnownMediaTimeMicros = target;
+                      cachedSampleTimeMs = System.currentTimeMillis();
+                      cachedSessionId = playbackSessionId;
+                    }
+                    parent.updateDisplayAsync();
+                  } catch (Exception e) {
+                  }
+                }
+              }
+            });
+    resumeThread.start();
   }
 
   private void startLoadThread() {
@@ -773,6 +1007,7 @@ public class PlayerGUI implements PlayerListener {
       if (destroyed || loading) {
         return;
       }
+      applyPersistedAbLoopLocked();
       loading = true;
       playbackSessionId++;
       sessionId = playbackSessionId;
@@ -805,11 +1040,11 @@ public class PlayerGUI implements PlayerListener {
         return;
       }
 
-      parent.albumArtLoader.setAlbumArtUrl(track.getImageUrl());
-
       if (playerMethod.isInputStream()) {
         freeHeapForInputStreamPlayback();
       }
+
+      parent.albumArtLoader.setAlbumArtUrl(track.getImageUrl());
 
       pending = mediaResolver.createPendingPlayback(track, sessionId, playerMethod);
 
@@ -929,6 +1164,29 @@ public class PlayerGUI implements PlayerListener {
 
       if (duration > 0 && currentTime >= duration) {
         currentPlayer.setMediaTime(0L);
+      }
+
+      long resumePosition;
+      synchronized (this) {
+        resumePosition = pendingResumeSeekMicros;
+      }
+      if (resumePosition > 0L) {
+        try {
+          currentPlayer.setMediaTime(resumePosition);
+          synchronized (this) {
+            if (pendingResumeSeekMicros == resumePosition) {
+              pendingResumeSeekMicros = -1L;
+            }
+            cachedMediaTimeMicros = resumePosition;
+            lastKnownMediaTimeMicros = resumePosition;
+            cachedDurationMicros = duration;
+            cachedSampleTimeMs = System.currentTimeMillis();
+            cachedSessionId = playbackSessionId;
+          }
+        } catch (Exception seekBeforeStartFailed) {
+          // Some MMAPI implementations permit seeking only after start; the STARTED
+          // callback will apply the still-pending resume position as a fallback.
+        }
       }
 
       if (currentPlayer.getState() < Player.STARTED) {
@@ -1073,6 +1331,7 @@ public class PlayerGUI implements PlayerListener {
       } else if (shouldGoNext) {
         changeTrack(true, false);
       } else {
+        playbackRequested = false;
         setStatusByKey(Configuration.PLAYER_STATUS_FINISHED);
       }
     } finally {
@@ -1201,7 +1460,65 @@ public class PlayerGUI implements PlayerListener {
             };
         mainTimer.scheduleAtFixedRate(displayTask, 0L, TIMER_INTERVAL);
       }
+      startLoopTaskLocked();
     }
+  }
+
+  private void startLoopTaskLocked() {
+    if (loopTask != null || mainTimer == null) {
+      return;
+    }
+    if (!abLoop.isEnabled() || !abLoop.isReady()) {
+      return;
+    }
+    loopTask =
+        new TimerTask() {
+          public void run() {
+            handleLoopTick();
+          }
+        };
+    try {
+      mainTimer.scheduleAtFixedRate(loopTask, LOOP_TICK_MS, LOOP_TICK_MS);
+    } catch (Exception e) {
+      loopTask = null;
+    }
+  }
+
+  private void stopLoopTaskLocked() {
+    if (loopTask != null) {
+      loopTask.cancel();
+      loopTask = null;
+    }
+  }
+
+  private void handleLoopTick() {
+    if (loopFiring) {
+      return;
+    }
+    if (!isPlaying()) {
+      return;
+    }
+    long now = getCurrentTime();
+    final long target = abLoop.consumeFireAt(now);
+    if (target < 0L) {
+      return;
+    }
+    loopFiring = true;
+    Thread t =
+        new Thread(
+            new Runnable() {
+              public void run() {
+                try {
+                  pause();
+                  seek(target);
+                  play();
+                } catch (Throwable e) {
+                } finally {
+                  loopFiring = false;
+                }
+              }
+            });
+    t.start();
   }
 
   void stopTimer() {
@@ -1239,6 +1556,7 @@ public class PlayerGUI implements PlayerListener {
       displayTask.cancel();
       displayTask = null;
     }
+    stopLoopTaskLocked();
   }
 
   private void stopScheduledTasksLocked() {
@@ -1291,6 +1609,7 @@ public class PlayerGUI implements PlayerListener {
   }
 
   private synchronized void resetCorePlaybackStateLocked() {
+    playbackRequested = false;
     resetPlaybackStateLocked();
     pendingTrackDelta = 0;
     commandWorker.clearQueue();
@@ -1299,6 +1618,7 @@ public class PlayerGUI implements PlayerListener {
 
   private void resetMediaCacheLocked() {
     cachedMediaTimeMicros = 0L;
+    lastKnownMediaTimeMicros = 0L;
     cachedDurationMicros = 0L;
     cachedSampleTimeMs = 0L;
     cachedSessionId = playbackSessionId;
@@ -1471,6 +1791,7 @@ public class PlayerGUI implements PlayerListener {
 
     synchronized (this) {
       consecutivePlaybackErrors = 0;
+      playbackRequested = false;
       resetPlaybackStateLocked();
     }
     stopTimer();
